@@ -14,6 +14,8 @@ import { BleService } from '../../../../core/services/ble.service';
 import { DeviceStoreService } from '../../../../core/services/device-store.service';
 import { WifiNetwork } from '../../../../core/models/device-config.model';
 
+const WIFI_SCAN_TIMEOUT_MS = 20000;
+
 @Component({
   selector: 'app-wifi',
   standalone: true,
@@ -62,6 +64,7 @@ import { WifiNetwork } from '../../../../core/models/device-config.model';
 export class WifiPage implements OnDestroy {
   currentSsid = '';
   scanning = false;
+  private scanTimer?: ReturnType<typeof setTimeout>;
   scanDone = false;
   saving = false;
   networks: WifiNetwork[] = [];
@@ -83,7 +86,8 @@ export class WifiPage implements OnDestroy {
     this.subs.push(
       this.store.status$.subscribe(s => { if (s) this.currentSsid = s.ssid; }),
       this.ble.wifiScanResults$.subscribe(result => {
-        this.networks = result.n.sort((a, b) => b.r - a.r);
+        this.clearScanTimer();
+        this.networks = (result?.n ?? []).sort((a, b) => b.r - a.r);
         this.scanning = false;
         this.scanDone = true;
       }),
@@ -96,6 +100,7 @@ export class WifiPage implements OnDestroy {
   }
 
   ngOnDestroy() {
+    this.clearScanTimer();
     this.subs.forEach(s => s.unsubscribe());
   }
 
@@ -103,7 +108,27 @@ export class WifiPage implements OnDestroy {
     this.scanning = true;
     this.networks = [];
     this.selectedNetwork = null;
-    await this.ble.triggerWifiScan();
+    this.clearScanTimer();
+    // Se la risposta non arriva (BLE perso, notifica malformata) non restare in attesa per sempre
+    this.scanTimer = setTimeout(() => {
+      this.scanning = false;
+      this.scanDone = true;
+    }, WIFI_SCAN_TIMEOUT_MS);
+    try {
+      await this.ble.triggerWifiScan();
+    } catch (e) {
+      console.warn('WiFi scan trigger failed', e);
+      this.clearScanTimer();
+      this.scanning = false;
+      this.scanDone = true;
+    }
+  }
+
+  private clearScanTimer() {
+    if (this.scanTimer) {
+      clearTimeout(this.scanTimer);
+      this.scanTimer = undefined;
+    }
   }
 
   selectNetwork(net: WifiNetwork) {

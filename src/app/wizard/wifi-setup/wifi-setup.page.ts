@@ -10,6 +10,8 @@ import { Subscription, firstValueFrom, filter, timeout } from 'rxjs';
 import { BleService } from '../../core/services/ble.service';
 import { WifiNetwork } from '../../core/models/device-config.model';
 
+const WIFI_SCAN_TIMEOUT_MS = 20000;
+
 @Component({
   selector: 'app-wifi-setup',
   standalone: true,
@@ -53,6 +55,7 @@ import { WifiNetwork } from '../../core/models/device-config.model';
 })
 export class WifiSetupPage implements OnDestroy {
   scanning = false;
+  private scanTimer?: ReturnType<typeof setTimeout>;
   connecting = false;
   wifiError = false;
   networks: WifiNetwork[] = [];
@@ -66,20 +69,40 @@ export class WifiSetupPage implements OnDestroy {
 
   async ionViewWillEnter() {
     this.sub = this.ble.wifiScanResults$.subscribe(result => {
-      this.networks = result.n.sort((a, b) => b.r - a.r);
+      this.clearScanTimer();
+      this.networks = (result?.n ?? []).sort((a, b) => b.r - a.r);
       this.scanning = false;
     });
     await this.startScan();
   }
 
   ngOnDestroy() {
+    this.clearScanTimer();
     this.sub?.unsubscribe();
   }
 
   async startScan() {
     this.scanning = true;
     this.networks = [];
-    await this.ble.triggerWifiScan();
+    this.clearScanTimer();
+    // Se la risposta non arriva (BLE perso, notifica malformata) non restare in attesa per sempre
+    this.scanTimer = setTimeout(() => {
+      this.scanning = false;
+    }, WIFI_SCAN_TIMEOUT_MS);
+    try {
+      await this.ble.triggerWifiScan();
+    } catch (e) {
+      console.warn('WiFi scan trigger failed', e);
+      this.clearScanTimer();
+      this.scanning = false;
+    }
+  }
+
+  private clearScanTimer() {
+    if (this.scanTimer) {
+      clearTimeout(this.scanTimer);
+      this.scanTimer = undefined;
+    }
   }
 
   wifiLevel(rssi: number): number {

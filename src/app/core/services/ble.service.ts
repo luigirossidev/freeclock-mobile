@@ -203,6 +203,16 @@ export class BleService {
 
   // --- Private ---
 
+  private async readWifiScanFallback(): Promise<void> {
+    try {
+      const result = await this.readCharacteristic<WifiScanResult>(CHAR_WIFI_SCAN_UUID);
+      this.ngZone.run(() => this.wifiScanResults$.next(result));
+    } catch (e) {
+      console.warn('WiFi scan read fallback failed', e);
+      this.ngZone.run(() => this.wifiScanResults$.next({ n: [] }));
+    }
+  }
+
   private getDeviceIdOrThrow(): string {
     const id = this.connectedDeviceId$.value;
     if (!id) throw new Error('Not connected to any device');
@@ -226,7 +236,12 @@ export class BleService {
         try {
           const json = dataViewToText(value);
           this.wifiScanResults$.next(JSON.parse(json));
-        } catch { /* ignore malformed */ }
+        } catch {
+          // Notifica troncata (payload oltre MTU-3 con firmware <= 2.0.11):
+          // la lettura della caratteristica supporta valori fino a 512 byte
+          console.warn('WiFi scan notify malformed, falling back to read');
+          this.readWifiScanFallback();
+        }
       });
     });
   }
