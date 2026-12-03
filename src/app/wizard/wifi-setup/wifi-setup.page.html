@@ -19,6 +19,7 @@
       <h2>{{ 'WIFI.NO_NETWORKS' | translate }}</h2>
       <p [innerHTML]="'WIFI.NO_NETWORKS_HINT' | translate"></p>
       <ion-button (click)="startScan()" class="ion-margin-top">{{ 'WIZARD.RETRY_SCAN' | translate }}</ion-button>
+      <ion-button fill="clear" (click)="enterManually()">{{ 'WIFI.OTHER_NETWORK' | translate }}</ion-button>
     </div>
   }
 
@@ -37,11 +38,28 @@
           </div>
         </ion-item>
       }
+      <ion-item button (click)="enterManually()">
+        <ion-label color="primary">{{ 'WIFI.OTHER_NETWORK' | translate }}</ion-label>
+      </ion-item>
     </ion-list>
   }
 
   @if (selectedNetwork) {
-    <h2>{{ selectedNetwork.s }}</h2>
+    @if (manualEntry) {
+      <p class="manual-hint">{{ 'WIFI.MANUAL_HINT' | translate }}</p>
+      <ion-item>
+        <ion-input
+          [label]="'WIFI.SSID' | translate"
+          labelPlacement="stacked"
+          [(ngModel)]="manualSsid"
+          [maxlength]="32"
+          autocapitalize="off"
+          autocorrect="off"
+        ></ion-input>
+      </ion-item>
+    } @else {
+      <h2>{{ selectedNetwork.s }}</h2>
+    }
     @if (selectedNetwork.e !== 'OPEN') {
       <ion-item>
         <ion-input
@@ -57,14 +75,19 @@
     @if (wifiError) {
       <ion-text color="danger"><p>{{ 'WIZARD.WIFI_FAILED' | translate }}</p></ion-text>
     }
-    <ion-button expand="block" class="ion-margin-top" [disabled]="connecting" (click)="connectWifi()">
+    <ion-button expand="block" class="ion-margin-top" [disabled]="connecting || !targetSsid" (click)="connectWifi()">
       @if (connecting) { <ion-spinner name="crescent"></ion-spinner> }
       @else { {{ 'WIZARD.CONNECT' | translate }} }
     </ion-button>
+    <ion-button expand="block" fill="clear" [disabled]="connecting" (click)="cancelSelection()">{{ 'WIFI.BACK_TO_LIST' | translate }}</ion-button>
   }
 </ion-content>
 
 <style>
+  .manual-hint {
+    font-size: 0.9rem;
+    color: var(--ion-color-medium);
+  }
   .wifi-bars {
     display: flex;
     align-items: flex-end;

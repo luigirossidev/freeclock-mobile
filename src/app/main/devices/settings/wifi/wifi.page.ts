@@ -64,6 +64,8 @@ const WIFI_SCAN_TIMEOUT_MS = 20000;
 export class WifiPage implements OnDestroy {
   currentSsid = '';
   scanning = false;
+  manualEntry = false;
+  manualSsid = '';
   private scanTimer?: ReturnType<typeof setTimeout>;
   scanDone = false;
   saving = false;
@@ -133,17 +135,38 @@ export class WifiPage implements OnDestroy {
 
   selectNetwork(net: WifiNetwork) {
     this.selectedNetwork = net;
+    this.manualEntry = false;
     this.password = '';
   }
 
+  /** Rete nascosta o non presente in elenco: SSID inserito a mano */
+  enterManually() {
+    this.manualEntry = true;
+    this.manualSsid = '';
+    this.selectedNetwork = { s: '', r: 0, e: '' };
+    this.password = '';
+  }
+
+  cancelSelection() {
+    this.manualEntry = false;
+    this.selectedNetwork = null;
+    this.password = '';
+  }
+
+  get targetSsid(): string {
+    return this.manualEntry ? this.manualSsid.trim() : (this.selectedNetwork?.s ?? '');
+  }
+
   async saveWifi() {
-    if (!this.selectedNetwork) return;
+    if (!this.selectedNetwork || !this.targetSsid) return;
     this.saving = true;
     try {
-      await this.store.updateWifi(this.selectedNetwork.s, this.password);
+      const ssid = this.targetSsid;
+      await this.store.updateWifi(ssid, this.password);
       const toast = await this.toastCtrl.create({ message: this.translate.instant('COMMON.SUCCESS'), duration: 1500, position: 'bottom', color: 'success' });
       await toast.present();
       this.selectedNetwork = null;
+      this.manualEntry = false;
       this.networks = [];
     } catch {
       const toast = await this.toastCtrl.create({ message: this.translate.instant('COMMON.ERROR'), duration: 2000, position: 'bottom', color: 'danger' });

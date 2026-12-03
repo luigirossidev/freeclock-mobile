@@ -11,6 +11,8 @@ export interface WifiNetwork {
 
 export interface WifiScanResult {
   n: WifiNetwork[];
+  i?: number;  // indice del blocco (firmware con risultati a blocchi)
+  c?: number;  // numero totale di blocchi
 }
 
 export interface GeneralConfig {

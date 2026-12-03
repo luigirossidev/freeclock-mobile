@@ -55,6 +55,8 @@ const WIFI_SCAN_TIMEOUT_MS = 20000;
 })
 export class WifiSetupPage implements OnDestroy {
   scanning = false;
+  manualEntry = false;
+  manualSsid = '';
   private scanTimer?: ReturnType<typeof setTimeout>;
   connecting = false;
   wifiError = false;
@@ -114,16 +116,37 @@ export class WifiSetupPage implements OnDestroy {
 
   selectNetwork(net: WifiNetwork) {
     this.selectedNetwork = net;
+    this.manualEntry = false;
     this.password = '';
     this.wifiError = false;
   }
 
+  /** Rete nascosta o non presente in elenco: SSID inserito a mano */
+  enterManually() {
+    this.manualEntry = true;
+    this.manualSsid = '';
+    this.selectedNetwork = { s: '', r: 0, e: '' };
+    this.password = '';
+    this.wifiError = false;
+  }
+
+  cancelSelection() {
+    this.manualEntry = false;
+    this.selectedNetwork = null;
+    this.password = '';
+  }
+
+  get targetSsid(): string {
+    return this.manualEntry ? this.manualSsid.trim() : (this.selectedNetwork?.s ?? '');
+  }
+
   async connectWifi() {
-    if (!this.selectedNetwork) return;
+    if (!this.selectedNetwork || !this.targetSsid) return;
     this.connecting = true;
     this.wifiError = false;
     try {
-      await this.ble.writeWifiConfig(this.selectedNetwork.s, this.password);
+      const ssid = this.targetSsid;
+      await this.ble.writeWifiConfig(ssid, this.password);
 
       // Wait for a status notify confirming WiFi connected (timeout 15s)
       const status = await firstValueFrom(

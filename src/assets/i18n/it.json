@@ -178,7 +178,11 @@
     "NOT_CONFIGURED": "Non configurato",
     "SCAN_HINT": "Il dispositivo funziona al meglio con reti <strong>WiFi 2.4 GHz</strong>.",
     "NO_NETWORKS": "Nessuna rete trovata",
-    "NO_NETWORKS_HINT": "Verifica che il dispositivo sia <strong>acceso</strong> e nelle vicinanze.<br>Controlla inoltre che il tuo router abbia la rete <strong>2.4 GHz attiva</strong>."
+    "NO_NETWORKS_HINT": "Verifica che il dispositivo sia <strong>acceso</strong> e nelle vicinanze.<br>Controlla inoltre che il tuo router abbia la rete <strong>2.4 GHz attiva</strong>.",
+    "OTHER_NETWORK": "Altra rete…",
+    "SSID": "Nome rete (SSID)",
+    "MANUAL_HINT": "Per reti nascoste o che non compaiono nell'elenco. Scrivi il nome esattamente com'è, maiuscole comprese.",
+    "BACK_TO_LIST": "Torna all'elenco"
   },
   "DEVICE": {
     "TITLE": "Dispositivo",

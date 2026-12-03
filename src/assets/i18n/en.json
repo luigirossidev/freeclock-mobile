@@ -178,7 +178,11 @@
     "NOT_CONFIGURED": "Not configured",
     "SCAN_HINT": "The device works best with <strong>2.4 GHz WiFi</strong> networks.",
     "NO_NETWORKS": "No networks found",
-    "NO_NETWORKS_HINT": "Make sure the device is <strong>turned on</strong> and nearby.<br>Also check that your router has the <strong>2.4 GHz band enabled</strong>."
+    "NO_NETWORKS_HINT": "Make sure the device is <strong>turned on</strong> and nearby.<br>Also check that your router has the <strong>2.4 GHz band enabled</strong>.",
+    "OTHER_NETWORK": "Other network…",
+    "SSID": "Network name (SSID)",
+    "MANUAL_HINT": "For hidden networks or ones not in the list. Type the name exactly, including upper and lower case.",
+    "BACK_TO_LIST": "Back to list"
   },
   "DEVICE": {
     "TITLE": "Device",

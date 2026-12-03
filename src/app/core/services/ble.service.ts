@@ -5,7 +5,7 @@ import {
   BLE_SERVICE_UUID, BLE_DEVICE_NAME_PREFIX,
   CHAR_WIFI_UUID, CHAR_WIFI_SCAN_UUID, CHAR_STATUS_UUID, CHAR_COMMAND_UUID, CHAR_AUTH_UUID,
 } from '../constants/ble-uuids';
-import { DeviceStatus, WifiScanResult, DeviceCommandType } from '../models/device-config.model';
+import { DeviceStatus, WifiScanResult, WifiNetwork, DeviceCommandType } from '../models/device-config.model';
 
 export type BleConnectionState = 'disconnected' | 'scanning' | 'connecting' | 'connected' | 'reconnecting';
 
@@ -24,6 +24,12 @@ export class BleService {
   private intentionalDisconnect = false;
   private lastConnectedDeviceId: string | null = null;
   private lastPin: number | null = null;
+
+  // Ricomposizione dei risultati di scansione WiFi inviati a blocchi
+  private scanChunks = new Map<number, WifiNetwork[]>();
+  private scanChunkTotal = 0;
+  private scanChunkTimer?: ReturnType<typeof setTimeout>;
+  private readonly SCAN_CHUNK_WAIT_MS = 3000;
 
   constructor(private ngZone: NgZone) {}
 
@@ -198,6 +204,7 @@ export class BleService {
   }
 
   async triggerWifiScan(): Promise<void> {
+    this.resetScanChunks();
     await this.sendCommand('wifi_scan');
   }
 
@@ -206,11 +213,53 @@ export class BleService {
   private async readWifiScanFallback(): Promise<void> {
     try {
       const result = await this.readCharacteristic<WifiScanResult>(CHAR_WIFI_SCAN_UUID);
-      this.ngZone.run(() => this.wifiScanResults$.next(result));
+      this.ngZone.run(() => this.handleScanChunk(result));
     } catch (e) {
       console.warn('WiFi scan read fallback failed', e);
-      this.ngZone.run(() => this.wifiScanResults$.next({ n: [] }));
+      this.ngZone.run(() => this.handleScanChunk({ n: [] }));
     }
+  }
+
+  /** Raccoglie i blocchi e pubblica la lista completa (o parziale dopo un'attesa). */
+  protected handleScanChunk(chunk: WifiScanResult): void {
+    // Firmware senza blocchi: il messaggio è già la lista completa
+    if (chunk.c === undefined || chunk.i === undefined) {
+      this.resetScanChunks();
+      this.wifiScanResults$.next({ n: chunk.n ?? [] });
+      return;
+    }
+
+    this.scanChunkTotal = chunk.c;
+    this.scanChunks.set(chunk.i, chunk.n ?? []);
+
+    if (this.scanChunks.size >= this.scanChunkTotal) {
+      this.emitScanChunks();
+    } else if (!this.scanChunkTimer) {
+      // Se un blocco va perso si mostrano comunque quelli arrivati
+      this.scanChunkTimer = setTimeout(() => this.ngZone.run(() => this.emitScanChunks()), this.SCAN_CHUNK_WAIT_MS);
+    }
+  }
+
+  private emitScanChunks(): void {
+    const seen = new Set<string>();
+    const networks: WifiNetwork[] = [];
+    [...this.scanChunks.keys()].sort((a, b) => a - b).forEach(k => {
+      for (const net of this.scanChunks.get(k)!) {
+        if (!seen.has(net.s)) {
+          seen.add(net.s);
+          networks.push(net);
+        }
+      }
+    });
+    this.resetScanChunks();
+    this.wifiScanResults$.next({ n: networks });
+  }
+
+  protected resetScanChunks(): void {
+    if (this.scanChunkTimer) clearTimeout(this.scanChunkTimer);
+    this.scanChunkTimer = undefined;
+    this.scanChunks.clear();
+    this.scanChunkTotal = 0;
   }
 
   private getDeviceIdOrThrow(): string {
@@ -235,7 +284,7 @@ export class BleService {
       this.ngZone.run(() => {
         try {
           const json = dataViewToText(value);
-          this.wifiScanResults$.next(JSON.parse(json));
+          this.handleScanChunk(JSON.parse(json));
         } catch {
           // Notifica troncata (payload oltre MTU-3 con firmware <= 2.0.11):
           // la lettura della caratteristica supporta valori fino a 512 byte

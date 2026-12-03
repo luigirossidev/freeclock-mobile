@@ -58,15 +58,24 @@ export class MockBleService extends BleService {
   }
 
   override async triggerWifiScan(): Promise<void> {
-    setTimeout(() => {
-      this.wifiScanResults$.next({
-        n: [
-          { s: 'HomeNetwork-5G', r: -42, e: 'WPA2' },
-          { s: 'Office_WiFi', r: -61, e: 'WPA2' },
-          { s: 'GuestOpen', r: -78, e: 'OPEN' },
-        ],
-      });
-    }, 2000);
+    this.resetScanChunks();
+    // Simula il firmware: blocchi inviati in ordine inverso (il blocco 0 per ultimo)
+    const chunks = [
+      [
+        { s: 'HomeNetwork-5G', r: -42, e: 'WPA2' },
+        { s: 'Office_WiFi', r: -61, e: 'WPA2' },
+      ],
+      [
+        { s: 'GuestOpen', r: -78, e: 'OPEN' },
+        { s: 'Office_WiFi', r: -80, e: 'WPA2' },
+      ],
+      [
+        { s: 'Vicino_Debole', r: -88, e: 'WPA2' },
+      ],
+    ];
+    chunks.map((n, i) => ({ n, i, c: chunks.length })).reverse().forEach((chunk, k) => {
+      setTimeout(() => this.handleScanChunk(chunk), 2000 + k * 50);
+    });
   }
 
   override async writeWifiConfig(ssid: string, _pass: string): Promise<void> {

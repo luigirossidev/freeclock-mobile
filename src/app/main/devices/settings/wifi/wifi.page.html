@@ -18,6 +18,9 @@
     @if (scanning) { <ion-spinner name="crescent"></ion-spinner> }
     @else { {{ 'WIFI.CHANGE_NETWORK' | translate }} }
   </ion-button>
+  @if (!scanning && !manualEntry) {
+    <ion-button expand="block" fill="clear" (click)="enterManually()">{{ 'WIFI.OTHER_NETWORK' | translate }}</ion-button>
+  }
 
   @if (scanning) {
     <div class="scan-state">
@@ -50,7 +53,21 @@
 
   @if (selectedNetwork) {
     <div class="ion-margin-top">
-      <h3>{{ selectedNetwork.s }}</h3>
+      @if (manualEntry) {
+        <p style="font-size: 0.9rem; color: var(--ion-color-medium)">{{ 'WIFI.MANUAL_HINT' | translate }}</p>
+        <ion-item>
+          <ion-input
+            [label]="'WIFI.SSID' | translate"
+            labelPlacement="stacked"
+            [(ngModel)]="manualSsid"
+            [maxlength]="32"
+            autocapitalize="off"
+            autocorrect="off"
+          ></ion-input>
+        </ion-item>
+      } @else {
+        <h3>{{ selectedNetwork.s }}</h3>
+      }
       @if (selectedNetwork.e !== 'OPEN') {
         <ion-item>
           <ion-input
@@ -61,10 +78,11 @@
           ></ion-input>
         </ion-item>
       }
-      <ion-button expand="block" [disabled]="saving" (click)="saveWifi()" class="ion-margin-top">
+      <ion-button expand="block" [disabled]="saving || !targetSsid" (click)="saveWifi()" class="ion-margin-top">
         @if (saving) { <ion-spinner name="crescent"></ion-spinner> }
         @else { {{ 'COMMON.SAVE' | translate }} }
       </ion-button>
+      <ion-button expand="block" fill="clear" [disabled]="saving" (click)="cancelSelection()">{{ 'COMMON.CANCEL' | translate }}</ion-button>
     </div>
   }
 </ion-content>
