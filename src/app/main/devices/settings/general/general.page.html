@@ -19,6 +19,16 @@
       <app-module-toggle label="GENERAL.BRAND"    icon="pricetag-outline"     [enabled]="draft.brand" [autoScroll]="draft.brandAS" (enabledChange)="draft.brand=$event" (autoScrollChange)="draft.brandAS=$event" />
       <app-module-toggle label="GENERAL.QUOTE"    icon="chatbubble-ellipses-outline" [enabled]="draft.quote" [autoScroll]="draft.quoteAS" (enabledChange)="draft.quote=$event" (autoScrollChange)="draft.quoteAS=$event" />
       <app-module-toggle label="GENERAL.QUIZ"     icon="help-circle-outline"  [enabled]="draft.quiz"  [autoScroll]="draft.quizAS"  (enabledChange)="draft.quiz=$event"  (autoScrollChange)="draft.quizAS=$event" />
+      @if (draft.lang !== undefined) {
+        <ion-item-divider><ion-label>{{ 'GENERAL.DISPLAY_LANGUAGE' | translate }}</ion-label></ion-item-divider>
+        <ion-item>
+          <ion-select [label]="'GENERAL.DISPLAY_LANGUAGE' | translate" labelPlacement="stacked" interface="popover" [(ngModel)]="draft.lang">
+            @for (l of languages; track l.code) {
+              <ion-select-option [value]="l.code">{{ l.name }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      }
       <ion-item-divider><ion-label>{{ 'GENERAL.REFRESH_RATE' | translate }}</ion-label></ion-item-divider>
       <ion-item>
         <ion-input type="number" [label]="'GENERAL.REFRESH_RATE' | translate" labelPlacement="stacked" [(ngModel)]="draft.refresh" min="1" max="60"></ion-input>

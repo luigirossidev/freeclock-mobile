@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import {
   IonContent, IonHeader, IonToolbar, IonTitle, IonBackButton, IonButtons,
   IonList, IonItem, IonInput, IonItemDivider, IonLabel, IonFooter,
-  IonButton, IonSpinner, IonIcon, ToastController,
+  IonButton, IonSpinner, IonIcon, IonSelect, IonSelectOption, ToastController,
 } from '@ionic/angular/standalone';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
@@ -13,7 +13,7 @@ import {
   informationCircleOutline,
 } from 'ionicons/icons';
 import { DeviceStoreService } from '../../../../core/services/device-store.service';
-import { GeneralConfig } from '../../../../core/models/device-config.model';
+import { DISPLAY_LANGUAGES, GeneralConfig } from '../../../../core/models/device-config.model';
 import { ModuleToggleComponent } from '../../../../shared/components/module-toggle/module-toggle.component';
 
 @Component({
@@ -23,7 +23,7 @@ import { ModuleToggleComponent } from '../../../../shared/components/module-togg
     FormsModule, TranslateModule, ModuleToggleComponent,
     IonContent, IonHeader, IonToolbar, IonTitle, IonBackButton, IonButtons,
     IonList, IonItem, IonInput, IonItemDivider, IonLabel, IonFooter,
-    IonButton, IonSpinner, IonIcon,
+    IonButton, IonSpinner, IonIcon, IonSelect, IonSelectOption,
   ],
   templateUrl: './general.page.html',
   styles: [`
@@ -54,6 +54,7 @@ import { ModuleToggleComponent } from '../../../../shared/components/module-togg
 })
 export class GeneralPage {
   draft: GeneralConfig | null = null;
+  readonly languages = DISPLAY_LANGUAGES;
   saving = false;
   weatherConfigured = false;
   newsConfigured = false;

@@ -94,7 +94,7 @@ export class MockBleService extends BleService {
           clk: true, clkAS: false, cal: true, calAS: false,
           wea: true, weaAS: false, news: false, newsAS: false,
           brand: false, brandAS: false, quote: false, quoteAS: false,
-          quiz: false, quizAS: false, refresh: 30,
+          quiz: false, quizAS: false, refresh: 30, lang: 'it',
         } satisfies GeneralConfig;
       case CHAR_TIMEWEATHER_UUID:
         return {

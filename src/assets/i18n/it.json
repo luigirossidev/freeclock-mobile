@@ -91,7 +91,8 @@
     "AUTO_SCROLL_HINT": "Le funzionalità senza <strong>scorrimento automatico</strong> attivo saranno visibili solo premendo il <strong>pulsante</strong> sul dispositivo.",
     "WEATHER_NOT_CONFIGURED": "Configura prima la chiave API e la città in Ora e Meteo",
     "NEWS_NOT_CONFIGURED": "Configura prima la chiave API e la fonte in Notizie",
-    "REFRESH_RATE": "Aggiornamento dati (minuti)"
+    "REFRESH_RATE": "Aggiornamento dati (minuti)",
+    "DISPLAY_LANGUAGE": "Lingua del display"
   },
   "TIME_WEATHER": {
     "TITLE": "Ora e Meteo",

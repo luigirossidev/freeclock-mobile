@@ -91,7 +91,8 @@
     "AUTO_SCROLL_HINT": "Features without <strong>auto-scroll</strong> enabled will only be visible by pressing the <strong>button</strong> on the device.",
     "WEATHER_NOT_CONFIGURED": "Set up the API key and city in Time & Weather first",
     "NEWS_NOT_CONFIGURED": "Set up the API key and source in News first",
-    "REFRESH_RATE": "Data refresh (minutes)"
+    "REFRESH_RATE": "Data refresh (minutes)",
+    "DISPLAY_LANGUAGE": "Display language"
   },
   "TIME_WEATHER": {
     "TITLE": "Time & Weather",
