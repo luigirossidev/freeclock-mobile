@@ -10,6 +10,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, filter, timeout, catchError, EMPTY } from 'rxjs';
 import { BleService } from '../../../../core/services/ble.service';
 import { DeviceStoreService } from '../../../../core/services/device-store.service';
+import { serverLanguageFor } from '../../../../core/constants/app-languages';
 
 interface OtaVersionResponse {
   latest: number;
@@ -62,7 +63,7 @@ export class UpdatePage {
     const { fwCode, serverUrl, deviceType } = status;
 
     try {
-      const lang = this.translate.currentLang ?? 'it';
+      const lang = serverLanguageFor(this.translate.currentLang ?? 'it');
       const res = await fetch(`${serverUrl}/api/fw/ver_mobile?device=${deviceType}&lang=${lang}`);
       const text = await res.text();
 

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Preferences } from '@capacitor/preferences';
 import { PairedDevice } from '../models/paired-device.model';
+import { APP_LANGUAGES, AppLanguage } from '../constants/app-languages';
 
 const KEYS = {
   PAIRED_DEVICES: 'paired_devices',
@@ -59,12 +60,12 @@ export class StorageService {
     this._pairedDevices$.next(filtered);
   }
 
-  async getLanguage(): Promise<'it' | 'en'> {
+  async getLanguage(): Promise<AppLanguage> {
     const { value } = await Preferences.get({ key: KEYS.LANGUAGE });
-    return (value === 'en') ? 'en' : 'it';
+    return (APP_LANGUAGES as string[]).includes(value ?? '') ? value as AppLanguage : 'it';
   }
 
-  async setLanguage(lang: 'it' | 'en'): Promise<void> {
+  async setLanguage(lang: AppLanguage): Promise<void> {
     await Preferences.set({ key: KEYS.LANGUAGE, value: lang });
   }
 }

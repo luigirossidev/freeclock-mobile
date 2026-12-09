@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
+import { serverLanguageFor } from '../constants/app-languages';
 
 const API_BASE = 'https://freeclock.matesemakers.it/api';
 export const MEDIA_BASE = 'https://freeclock.matesemakers.it';
@@ -33,7 +34,7 @@ export class NewsService {
   constructor(private http: HttpClient, private translate: TranslateService) {}
 
   private get lang(): string {
-    return this.translate.currentLang ?? 'it';
+    return serverLanguageFor(this.translate.currentLang ?? 'it');
   }
 
   getNewsList(): Observable<NewsListItem[]> {

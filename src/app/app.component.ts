@@ -4,6 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { PushNotificationService } from './core/services/push-notification.service';
+import { appLanguageFor } from './core/constants/app-languages';
 
 @Component({
   selector: 'app-root',
@@ -16,8 +17,7 @@ export class AppComponent implements OnDestroy {
     private alertCtrl: AlertController,
     private pushNotification: PushNotificationService,
   ) {
-    const browserLang = this.translate.getBrowserLang();
-    this.translate.use(browserLang === 'it' ? 'it' : 'en');
+    this.translate.use(appLanguageFor(this.translate.getBrowserLang()));
 
     const applyTheme = (theme: 'light' | 'dark') => {
       document.body.classList.toggle('ion-palette-dark', theme === 'dark');
@@ -33,7 +33,7 @@ export class AppComponent implements OnDestroy {
         applyTheme(theme);
         console.log(`Theme set to: ${theme}`);
       };
-      console.log('%c🎛 Dev tools available:', 'font-weight:bold', 'setLang("en") | setLang("it") — setTheme("light") | setTheme("dark")');
+      console.log('%c🎛 Dev tools available:', 'font-weight:bold', 'setLang("en") | setLang("it") | setLang("es") — setTheme("light") | setTheme("dark")');
     }
 
     if (Capacitor.isNativePlatform()) {
