@@ -12,8 +12,10 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BleService } from '../../core/services/ble.service';
 import { TimezoneService } from '../../core/services/timezone.service';
 import { TimezoneEntry } from '../../core/constants/timezone-data';
-import { CHAR_GENERAL_UUID, CHAR_TIMEWEATHER_UUID } from '../../core/constants/ble-uuids';
-import { displayLanguageFor } from '../../core/models/device-config.model';
+import {
+  CHAR_GENERAL_UUID, CHAR_STATUS_UUID, CHAR_TIMEWEATHER_UUID, DEVICE_TYPE_ORAQUADRA,
+} from '../../core/constants/ble-uuids';
+import { DeviceStatus, displayLanguageFor } from '../../core/models/device-config.model';
 
 const DEFAULT_IANA = 'Europe/Rome';
 
@@ -65,12 +67,14 @@ export class WizardTimezonePage {
         // Non bloccante: si procede comunque al passo successivo
       }
     }
-    try {
-      // Lingua del display come quella del telefono (italiano se non supportata).
-      // I firmware precedenti ignorano la chiave.
-      await this.ble.writeCharacteristic(CHAR_GENERAL_UUID, { lang: displayLanguageFor(this.translate.getBrowserLang()) });
-    } catch {
-      // Non bloccante: si procede comunque al passo successivo
+    if (!(await this.isOraquadra())) {
+      try {
+        // Lingua del display come quella del telefono (italiano se non supportata).
+        // I firmware precedenti ignorano la chiave.
+        await this.ble.writeCharacteristic(CHAR_GENERAL_UUID, { lang: displayLanguageFor(this.translate.getBrowserLang()) });
+      } catch {
+        // Non bloccante: si procede comunque al passo successivo
+      }
     }
     try {
       await this.ble.sendCommand('reboot');
@@ -79,6 +83,16 @@ export class WizardTimezonePage {
     }
     this.saving = false;
     this.router.navigate(['/wizard/done']);
+  }
+
+  /** Oraquadra e' solo in italiano e non espone la characteristic GENERAL */
+  private async isOraquadra(): Promise<boolean> {
+    try {
+      const status = await this.ble.readCharacteristic<DeviceStatus>(CHAR_STATUS_UUID);
+      return status.deviceType === DEVICE_TYPE_ORAQUADRA;
+    } catch {
+      return false;  // nel dubbio si tenta la scrittura, che e' comunque non bloccante
+    }
   }
 
   private updateResults(query: string) {
