@@ -8,11 +8,12 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle } from 'ionicons/icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BleService } from '../../core/services/ble.service';
 import { TimezoneService } from '../../core/services/timezone.service';
 import { TimezoneEntry } from '../../core/constants/timezone-data';
-import { CHAR_TIMEWEATHER_UUID } from '../../core/constants/ble-uuids';
+import { CHAR_GENERAL_UUID, CHAR_TIMEWEATHER_UUID } from '../../core/constants/ble-uuids';
+import { displayLanguageFor } from '../../core/models/device-config.model';
 
 const DEFAULT_IANA = 'Europe/Rome';
 
@@ -38,6 +39,7 @@ export class WizardTimezonePage {
     private ble: BleService,
     private tzService: TimezoneService,
     private router: Router,
+    private translate: TranslateService,
   ) {
     addIcons({ checkmarkCircle });
     this.selectedEntry = this.tzService.getAllTimezones().find(tz => tz.iana === DEFAULT_IANA)!;
@@ -62,6 +64,13 @@ export class WizardTimezonePage {
       } catch {
         // Non bloccante: si procede comunque al passo successivo
       }
+    }
+    try {
+      // Lingua del display come quella del telefono (italiano se non supportata).
+      // I firmware precedenti ignorano la chiave.
+      await this.ble.writeCharacteristic(CHAR_GENERAL_UUID, { lang: displayLanguageFor(this.translate.getBrowserLang()) });
+    } catch {
+      // Non bloccante: si procede comunque al passo successivo
     }
     try {
       await this.ble.sendCommand('reboot');

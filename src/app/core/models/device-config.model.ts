@@ -15,6 +15,21 @@ export interface WifiScanResult {
   c?: number;  // numero totale di blocchi
 }
 
+/** Lingue del display supportate dal firmware (>= 2.1.0) */
+export type DisplayLanguage = 'it' | 'en' | 'es';
+
+export const DISPLAY_LANGUAGES: { code: DisplayLanguage; name: string }[] = [
+  { code: 'it', name: 'Italiano' },
+  { code: 'en', name: 'English' },
+  { code: 'es', name: 'Español' },
+];
+
+/** Lingua del display suggerita in base alla lingua del telefono (default italiano) */
+export function displayLanguageFor(phoneLang: string | undefined): DisplayLanguage {
+  const code = (phoneLang ?? '').toLowerCase().slice(0, 2);
+  return DISPLAY_LANGUAGES.some(l => l.code === code) ? code as DisplayLanguage : 'it';
+}
+
 export interface GeneralConfig {
   clk: boolean;
   clkAS: boolean;
@@ -31,6 +46,7 @@ export interface GeneralConfig {
   quiz: boolean;
   quizAS: boolean;
   refresh: number;
+  lang?: DisplayLanguage;  // assente sui firmware < 2.1.0
 }
 
 export interface TimeWeatherConfig {
