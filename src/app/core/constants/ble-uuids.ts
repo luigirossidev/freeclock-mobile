@@ -12,6 +12,7 @@ export const CHAR_STATUS_UUID       = 'FC000090-1234-5678-9ABC-DEFF0EEC10C0';
 export const CHAR_COMMAND_UUID      = 'FC0000A0-1234-5678-9ABC-DEFF0EEC10C0';
 export const CHAR_AUTH_UUID         = 'FC0000B0-1234-5678-9ABC-DEFF0EEC10C0';
 export const CHAR_MELODY_UUID       = 'FC0000C0-1234-5678-9ABC-DEFF0EEC10C0';
+export const CHAR_ALARM_UUID        = 'FC0000D0-1234-5678-9ABC-DEFF0EEC10C0';
 
 // Characteristic specifiche dei dispositivi Oraquadra (deviceType 'oraquadra')
 export const CHAR_OQ_CLOCK_UUID     = 'FC0000D0-1234-5678-9ABC-DEFF0EEC10C0';

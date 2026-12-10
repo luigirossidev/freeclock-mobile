@@ -7,6 +7,8 @@ export const devicesRoutes: Routes = [
   { path: ':deviceId/time-weather', loadComponent: () => import('./settings/time-weather/time-weather.page').then(m => m.TimeWeatherPage) },
   { path: ':deviceId/news', loadComponent: () => import('./settings/news/news.page').then(m => m.NewsPage) },
   { path: ':deviceId/brand', loadComponent: () => import('./settings/brand/brand.page').then(m => m.BrandPage) },
+  { path: ':deviceId/alarms', loadComponent: () => import('./settings/alarms/alarms.page').then(m => m.AlarmsPage) },
+  { path: ':deviceId/alarms/:alarmId', loadComponent: () => import('./settings/alarms/alarm-edit.page').then(m => m.AlarmEditPage) },
   { path: ':deviceId/jukebox', loadComponent: () => import('./settings/jukebox/jukebox.page').then(m => m.JukeboxPage) },
   { path: ':deviceId/quote-quiz', loadComponent: () => import('./settings/quote-quiz/quote-quiz.page').then(m => m.QuoteQuizPage) },
   { path: ':deviceId/display', loadComponent: () => import('./settings/display/display.page').then(m => m.DisplayPage) },

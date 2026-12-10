@@ -1,0 +1,72 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+    <ion-title>{{ (isNew ? 'ALARMS.NEW' : 'ALARMS.EDIT') | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-datetime
+    class="alarm-time"
+    presentation="time"
+    hourCycle="h23"
+    [value]="timeValue"
+    (ionChange)="onTimeChange($event)"
+  ></ion-datetime>
+
+  <ion-list>
+    <ion-item-divider><ion-label>{{ 'ALARMS.REPEAT' | translate }}</ion-label></ion-item-divider>
+    <div class="days">
+      @for (day of week; track day) {
+        <ion-button size="small" shape="round"
+          [fill]="isDaySelected(day) ? 'solid' : 'outline'"
+          (click)="toggleDay(day)">
+          {{ ('ALARMS.DAY_SHORT_' + day) | translate }}
+        </ion-button>
+      }
+    </div>
+    <ion-note class="days-hint">{{ (alarm.d ? 'ALARMS.REPEAT_HINT' : 'ALARMS.ONCE_HINT') | translate }}</ion-note>
+
+    <ion-item-divider><ion-label>{{ 'ALARMS.SOUND' | translate }}</ion-label></ion-item-divider>
+    <ion-item>
+      <ion-select [label]="'ALARMS.MELODY' | translate" labelPlacement="stacked"
+        [(ngModel)]="alarm.mel" interface="alert">
+        @for (m of melodies; track m.i) {
+          <ion-select-option [value]="m.i">{{ m.n }}</ion-select-option>
+        }
+      </ion-select>
+      <ion-button slot="end" fill="clear" [disabled]="previewing" (click)="preview()"
+        [attr.aria-label]="'ALARMS.PREVIEW' | translate">
+        <ion-icon slot="icon-only" name="play-outline"></ion-icon>
+      </ion-button>
+    </ion-item>
+    <ion-item>
+      <ion-input [label]="'ALARMS.MESSAGE' | translate" labelPlacement="stacked"
+        [placeholder]="'ALARMS.MESSAGE_PLACEHOLDER' | translate"
+        [(ngModel)]="alarm.msg" (ionInput)="onMessageInput()"
+        [maxlength]="msgMax" [counter]="true"></ion-input>
+    </ion-item>
+
+    <ion-item-divider><ion-label>{{ 'ALARMS.STOP' | translate }}</ion-label></ion-item-divider>
+    <ion-item>
+      <ion-toggle [(ngModel)]="alarm.snz">{{ 'ALARMS.SNOOZE' | translate }}</ion-toggle>
+    </ion-item>
+    <ion-note class="stop-hint">
+      {{ (alarm.snz ? 'ALARMS.SNOOZE_HINT' : 'ALARMS.STOP_HINT') | translate }}
+    </ion-note>
+  </ion-list>
+
+  @if (!isNew) {
+    <ion-button class="delete" expand="block" fill="clear" color="danger" [disabled]="saving" (click)="confirmDelete()">
+      <ion-icon slot="start" name="trash-outline"></ion-icon>
+      {{ 'ALARMS.DELETE' | translate }}
+    </ion-button>
+  }
+</ion-content>
+
+<ion-footer class="ion-padding">
+  <ion-button expand="block" [disabled]="saving" (click)="save()">
+    @if (saving) { <ion-spinner name="crescent"></ion-spinner> }
+    @else { {{ 'ALARMS.SAVE' | translate }} }
+  </ion-button>
+</ion-footer>

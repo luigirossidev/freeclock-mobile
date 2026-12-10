@@ -11,7 +11,7 @@ import {
   settingsOutline, timeOutline, newspaperOutline, pricetagOutline,
   chatbubblesOutline, contrastOutline, wifiOutline,
   hardwareChipOutline, chevronForward, cloudDownloadOutline, musicalNotesOutline,
-  colorPaletteOutline, textOutline, appsOutline, globeOutline,
+  colorPaletteOutline, textOutline, appsOutline, globeOutline, alarmOutline,
 } from 'ionicons/icons';
 import { BleService } from '../../core/services/ble.service';
 import { DeviceStoreService } from '../../core/services/device-store.service';
@@ -88,7 +88,7 @@ export class DeviceDetailPage {
       settingsOutline, timeOutline, newspaperOutline, pricetagOutline,
       chatbubblesOutline, contrastOutline, wifiOutline,
       hardwareChipOutline, chevronForward, cloudDownloadOutline, musicalNotesOutline,
-      colorPaletteOutline, textOutline, appsOutline, globeOutline,
+      colorPaletteOutline, textOutline, appsOutline, globeOutline, alarmOutline,
     });
   }
 
@@ -108,6 +108,13 @@ export class DeviceDetailPage {
     const deviceType = this.store.deviceType || paired?.deviceType || '';
     const isOraquadra = deviceType === 'oraquadra';
     this.mainSettings = isOraquadra ? this.oraquadraMain : this.freeclockMain;
+    // Sveglie: solo se il firmware le supporta (status.alarmMax, FreeClock >= 2.2.0)
+    if (!isOraquadra && this.store.alarmsSupported) {
+      this.mainSettings = [
+        ...this.freeclockMain,
+        { label: 'SETTINGS.ALARMS', icon: 'alarm-outline', path: 'alarms' },
+      ];
+    }
     this.featureSettings = isOraquadra ? this.oraquadraFeatures : this.freeclockFeatures;
 
     this.reconnectSub = this.ble.reconnectFailed$.subscribe(async () => {

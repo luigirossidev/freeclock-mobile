@@ -5,11 +5,13 @@ import {
   GeneralConfig, TimeWeatherConfig, NewsConfig, BrandConfig,
   QuoteQuizConfig, DisplayConfig, DeviceStatus, WifiConfig, MelodyRequest,
   OqClockConfig, OqScrollConfig, OqDigitalConfig, OqTimeConfig,
+  AlarmConfig, AlarmReadResult, MelodyItem, MelodyPage,
 } from '../models/device-config.model';
+import { FALLBACK_MELODIES } from '../constants/melodies';
 import {
   CHAR_GENERAL_UUID, CHAR_TIMEWEATHER_UUID, CHAR_NEWS_UUID,
   CHAR_BRAND_UUID, CHAR_QUOTEQUIZ_UUID, CHAR_DISPLAY_UUID,
-  CHAR_WIFI_UUID, CHAR_MELODY_UUID, CHAR_STATUS_UUID,
+  CHAR_WIFI_UUID, CHAR_MELODY_UUID, CHAR_STATUS_UUID, CHAR_ALARM_UUID,
   CHAR_OQ_CLOCK_UUID, CHAR_OQ_SCROLL_UUID, CHAR_OQ_DIGITAL_UUID,
   DEVICE_TYPE_ORAQUADRA,
 } from '../constants/ble-uuids';
@@ -25,6 +27,7 @@ export class DeviceStoreService {
   readonly display$ = new BehaviorSubject<DisplayConfig | null>(null);
   readonly wifi$ = new BehaviorSubject<WifiConfig | null>(null);
   readonly status$ = new BehaviorSubject<DeviceStatus | null>(null);
+  readonly alarms$ = new BehaviorSubject<AlarmConfig[]>([]);
 
   // Configurazioni specifiche Oraquadra
   readonly oqClock$ = new BehaviorSubject<OqClockConfig | null>(null);
@@ -182,6 +185,79 @@ export class DeviceStoreService {
     await this.ble.writeCharacteristic(CHAR_MELODY_UUID, req);
   }
 
+  /**
+   * Lista melodie del dispositivo. Con i firmware che la espongono a pagine
+   * (status.melodyPage) la legge pagina per pagina; altrimenti prova la lettura
+   * unica e, se fallisce (lista troncata oltre i 512 byte), usa quella integrata.
+   */
+  async loadMelodies(): Promise<MelodyItem[]> {
+    try {
+      await this.ble.ensureConnected();
+      if (this.status$.value?.melodyPage) {
+        const all: MelodyItem[] = [];
+        for (let p = 0; p < 20; p++) {
+          await this.ble.writeCharacteristic(CHAR_MELODY_UUID, { page: p });
+          const page = await this.ble.readCharacteristic<MelodyPage>(CHAR_MELODY_UUID);
+          all.push(...(page.m ?? []));
+          if (page.pc === undefined || p + 1 >= page.pc) break;
+        }
+        if (all.length) return all;
+      } else {
+        const result = await this.ble.readCharacteristic<MelodyPage>(CHAR_MELODY_UUID);
+        if (result.m?.length) return result.m;
+      }
+    } catch {
+      // si usa la lista integrata
+    }
+    return FALLBACK_MELODIES;
+  }
+
+  // --- Sveglie (firmware >= 2.2.0) ---
+
+  get alarmsSupported(): boolean {
+    return !!this.status$.value?.alarmMax;
+  }
+
+  get alarmMax(): number {
+    return this.status$.value?.alarmMax ?? 0;
+  }
+
+  /** Aggiorna lo status (per timeOk) */
+  async refreshStatus(): Promise<DeviceStatus | null> {
+    await this.ble.ensureConnected();
+    const status = await this.ble.readCharacteristic<DeviceStatus>(CHAR_STATUS_UUID);
+    this.status$.next(status);
+    return status;
+  }
+
+  /** Legge tutte le sveglie, una per lettura (ogni lettura resta sotto i 512 byte) */
+  async readAlarms(): Promise<AlarmConfig[]> {
+    await this.ble.ensureConnected();
+    await this.ble.writeCharacteristic(CHAR_ALARM_UUID, { get: 0 });
+    const first = await this.ble.readCharacteristic<AlarmReadResult>(CHAR_ALARM_UUID);
+    const alarms: AlarmConfig[] = first.a ? [first.a] : [];
+    for (let k = 1; k < first.n; k++) {
+      await this.ble.writeCharacteristic(CHAR_ALARM_UUID, { get: k });
+      const r = await this.ble.readCharacteristic<AlarmReadResult>(CHAR_ALARM_UUID);
+      if (r.a) alarms.push(r.a);
+    }
+    alarms.sort((x, y) => x.h * 60 + x.m - (y.h * 60 + y.m));
+    this.alarms$.next(alarms);
+    return alarms;
+  }
+
+  async saveAlarm(alarm: AlarmConfig): Promise<void> {
+    await this.ble.ensureConnected();
+    await this.ble.writeCharacteristic(CHAR_ALARM_UUID, { set: alarm });
+    await this.readAlarms();
+  }
+
+  async deleteAlarm(id: number): Promise<void> {
+    await this.ble.ensureConnected();
+    await this.ble.writeCharacteristic(CHAR_ALARM_UUID, { del: id });
+    await this.readAlarms();
+  }
+
   // --- Oraquadra ---
 
   async writeOqClock(config: OqClockConfig): Promise<void> {
@@ -217,6 +293,7 @@ export class DeviceStoreService {
     this.display$.next(null);
     this.wifi$.next(null);
     this.status$.next(null);
+    this.alarms$.next([]);
     this.oqClock$.next(null);
     this.oqScroll$.next(null);
     this.oqDigital$.next(null);

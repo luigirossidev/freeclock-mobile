@@ -1,0 +1,55 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+    <ion-title>{{ 'ALARMS.TITLE' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (timeNotSynced) {
+    <div class="info-note warning">
+      <ion-icon name="warning-outline" color="danger"></ion-icon>
+      <p>{{ 'ALARMS.TIME_NOT_SYNCED' | translate }}</p>
+    </div>
+  } @else {
+    <div class="info-note">
+      <ion-icon name="information-circle-outline" color="tertiary"></ion-icon>
+      <p>{{ 'ALARMS.TIME_INFO' | translate }}</p>
+    </div>
+  }
+
+  @if (loading) {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  } @else if (!alarms.length) {
+    <div class="empty">
+      <ion-icon name="alarm-outline"></ion-icon>
+      <p>{{ 'ALARMS.EMPTY' | translate }}</p>
+    </div>
+  } @else {
+    <ion-list>
+      @for (a of alarms; track a.id) {
+        <ion-item button detail="false" (click)="edit(a)" [class.off]="!a.on">
+          <ion-label>
+            <h1 class="alarm-time">{{ time(a) }}</h1>
+            <p>{{ days(a) }} · {{ melody(a) }}</p>
+            @if (a.msg) { <p class="alarm-msg">{{ a.msg }}</p> }
+          </ion-label>
+          <ion-toggle slot="end" [checked]="a.on" [disabled]="busy"
+            (click)="$event.stopPropagation()" (ionChange)="toggle(a, $event)"></ion-toggle>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>
+
+<ion-footer class="ion-padding">
+  <ion-button expand="block" [disabled]="loading || !canAdd" (click)="add()">
+    <ion-icon slot="start" name="add-outline"></ion-icon>
+    {{ 'ALARMS.ADD' | translate }}
+  </ion-button>
+  @if (!loading && !canAdd && max) {
+    <p class="max-note">{{ 'ALARMS.MAX_REACHED' | translate: { max: max } }}</p>
+  }
+</ion-footer>

@@ -145,6 +145,9 @@ export interface DeviceStatus {
   ip: string;
   heap: number;
   ssid: string;
+  timeOk?: boolean;     // ora sincronizzata (firmware >= 2.2.0): le sveglie possono suonare
+  alarmMax?: number;    // presente se il firmware supporta le sveglie
+  melodyPage?: number;  // presente se la lista melodie si legge a pagine
 }
 
 export interface MelodyItem {
@@ -162,4 +165,33 @@ export type DeviceCommandType = 'save' | 'reboot' | 'factory_reset' | 'wifi_reco
 
 export interface DeviceCommand {
   cmd: DeviceCommandType;
+}
+
+/** Sveglia del FreeClock (firmware >= 2.2.0) */
+export interface AlarmConfig {
+  id: number;     // slot sul dispositivo (0..alarmMax-1); -1 = nuova
+  on: boolean;
+  h: number;
+  m: number;
+  d: number;      // giorni: bit 0 = domenica ... bit 6 = sabato; 0 = una volta
+  mel: number;    // id melodia
+  snz: boolean;   // posticipo abilitato
+  msg: string;    // max ALARM_MSG_MAX caratteri, solo ASCII
+}
+
+export const ALARM_MSG_MAX = 48;
+
+/** Lettura della caratteristica sveglie: k-esima sveglia e totale */
+export interface AlarmReadResult {
+  max: number;
+  n: number;
+  k: number;
+  a: AlarmConfig | null;
+}
+
+/** Pagina della lista melodie */
+export interface MelodyPage {
+  m: MelodyItem[];
+  p?: number;
+  pc?: number;
 }

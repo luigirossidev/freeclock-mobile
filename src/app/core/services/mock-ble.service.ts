@@ -2,19 +2,25 @@ import { Injectable, NgZone } from '@angular/core';
 import { BleDevice } from '@capacitor-community/bluetooth-le';
 import {
   GeneralConfig, TimeWeatherConfig, NewsConfig, BrandConfig,
-  QuoteQuizConfig, DisplayConfig, WifiConfig,
+  QuoteQuizConfig, DisplayConfig, WifiConfig, AlarmConfig,
 } from '../models/device-config.model';
 import {
   CHAR_GENERAL_UUID, CHAR_TIMEWEATHER_UUID, CHAR_NEWS_UUID,
   CHAR_BRAND_UUID, CHAR_QUOTEQUIZ_UUID, CHAR_DISPLAY_UUID,
-  CHAR_WIFI_UUID,
+  CHAR_WIFI_UUID, CHAR_ALARM_UUID, CHAR_STATUS_UUID, CHAR_MELODY_UUID,
 } from '../constants/ble-uuids';
+import { FALLBACK_MELODIES } from '../constants/melodies';
 import { BleService } from './ble.service';
 
 const delay = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
 @Injectable()
 export class MockBleService extends BleService {
+
+  // Sveglie simulate (stessa logica di slot del firmware)
+  private mockAlarms: (AlarmConfig | null)[] = Array(10).fill(null);
+  private alarmCursor = 0;
+  private melodyPage = -1;
 
   constructor(ngZone: NgZone) {
     super(ngZone);
@@ -53,8 +59,19 @@ export class MockBleService extends BleService {
     return this.getMockConfig(charUuid) as T;
   }
 
-  override async writeCharacteristic(_charUuid: string, _data: object): Promise<void> {
+  override async writeCharacteristic(charUuid: string, data: object): Promise<void> {
     await delay(100);
+    const d = data as any;
+    if (charUuid === CHAR_ALARM_UUID) {
+      if (d.get !== undefined) this.alarmCursor = d.get;
+      if (d.set) {
+        let id = d.set.id ?? -1;
+        if (id < 0) id = this.mockAlarms.findIndex(a => a === null);
+        if (id >= 0) this.mockAlarms[id] = { ...d.set, id };
+      }
+      if (d.del !== undefined) this.mockAlarms[d.del] = null;
+    }
+    if (charUuid === CHAR_MELODY_UUID && d.page !== undefined) this.melodyPage = d.page;
   }
 
   override async triggerWifiScan(): Promise<void> {
@@ -112,6 +129,20 @@ export class MockBleService extends BleService {
         return { bright: 8, speed: 50, scroll: 5, on: '07:00', off: '23:00' } satisfies DisplayConfig;
       case CHAR_WIFI_UUID:
         return { ssid: 'HomeNetwork', pass: '********' } satisfies WifiConfig;
+      case CHAR_STATUS_UUID:
+        return {
+          fw: '2.2.0-mock', fwCode: 14, serverUrl: 'https://freeclock.matesemakers.it', deviceType: 'esp32dev',
+          wifi: true, ip: '192.168.1.100', heap: 120000, ssid: 'HomeNetwork',
+          timeOk: true, alarmMax: 10, melodyPage: 10,
+        };
+      case CHAR_MELODY_UUID: {
+        const p = Math.max(0, this.melodyPage);
+        return { m: FALLBACK_MELODIES.slice(p * 10, p * 10 + 10), p, pc: Math.ceil(FALLBACK_MELODIES.length / 10) };
+      }
+      case CHAR_ALARM_UUID: {
+        const used = this.mockAlarms.filter((a): a is AlarmConfig => a !== null);
+        return { max: 10, n: used.length, k: this.alarmCursor, a: used[this.alarmCursor] ?? null };
+      }
       default:
         return {};
     }

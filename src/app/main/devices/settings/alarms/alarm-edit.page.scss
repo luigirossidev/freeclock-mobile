@@ -1,0 +1,29 @@
+.alarm-time {
+  margin: 0 auto 8px;
+}
+
+.days {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 12px 0 4px;
+
+  ion-button {
+    flex: 1;
+    margin: 0;
+    --padding-start: 0;
+    --padding-end: 0;
+    min-width: 0;
+  }
+}
+
+.days-hint,
+.stop-hint {
+  display: block;
+  font-size: 0.8rem;
+  padding: 4px 16px 12px;
+}
+
+.delete {
+  margin-top: 24px;
+}
