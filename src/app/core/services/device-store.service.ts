@@ -11,7 +11,7 @@ import { FALLBACK_MELODIES } from '../constants/melodies';
 import {
   CHAR_GENERAL_UUID, CHAR_TIMEWEATHER_UUID, CHAR_NEWS_UUID,
   CHAR_BRAND_UUID, CHAR_QUOTEQUIZ_UUID, CHAR_DISPLAY_UUID,
-  CHAR_WIFI_UUID, CHAR_MELODY_UUID, CHAR_STATUS_UUID, CHAR_ALARM_UUID,
+  CHAR_WIFI_UUID, CHAR_MELODY_UUID, CHAR_STATUS_UUID, CHAR_ALARM_UUID, CHAR_OQ_ALARM_UUID,
   CHAR_OQ_CLOCK_UUID, CHAR_OQ_SCROLL_UUID, CHAR_OQ_DIGITAL_UUID,
   DEVICE_TYPE_ORAQUADRA,
 } from '../constants/ble-uuids';
@@ -212,7 +212,12 @@ export class DeviceStoreService {
     return FALLBACK_MELODIES;
   }
 
-  // --- Sveglie (firmware >= 2.2.0) ---
+  // --- Sveglie (FreeClock >= 2.2.0, Oraquadra >= 2.1.0) ---
+
+  /** Oraquadra usa un UUID diverso: FC0000D0 e' la sua characteristic clock */
+  private get alarmUuid(): string {
+    return this.isOraquadra ? CHAR_OQ_ALARM_UUID : CHAR_ALARM_UUID;
+  }
 
   get alarmsSupported(): boolean {
     return !!this.status$.value?.alarmMax;
@@ -233,12 +238,12 @@ export class DeviceStoreService {
   /** Legge tutte le sveglie, una per lettura (ogni lettura resta sotto i 512 byte) */
   async readAlarms(): Promise<AlarmConfig[]> {
     await this.ble.ensureConnected();
-    await this.ble.writeCharacteristic(CHAR_ALARM_UUID, { get: 0 });
-    const first = await this.ble.readCharacteristic<AlarmReadResult>(CHAR_ALARM_UUID);
+    await this.ble.writeCharacteristic(this.alarmUuid, { get: 0 });
+    const first = await this.ble.readCharacteristic<AlarmReadResult>(this.alarmUuid);
     const alarms: AlarmConfig[] = first.a ? [first.a] : [];
     for (let k = 1; k < first.n; k++) {
-      await this.ble.writeCharacteristic(CHAR_ALARM_UUID, { get: k });
-      const r = await this.ble.readCharacteristic<AlarmReadResult>(CHAR_ALARM_UUID);
+      await this.ble.writeCharacteristic(this.alarmUuid, { get: k });
+      const r = await this.ble.readCharacteristic<AlarmReadResult>(this.alarmUuid);
       if (r.a) alarms.push(r.a);
     }
     alarms.sort((x, y) => x.h * 60 + x.m - (y.h * 60 + y.m));
@@ -248,13 +253,13 @@ export class DeviceStoreService {
 
   async saveAlarm(alarm: AlarmConfig): Promise<void> {
     await this.ble.ensureConnected();
-    await this.ble.writeCharacteristic(CHAR_ALARM_UUID, { set: alarm });
+    await this.ble.writeCharacteristic(this.alarmUuid, { set: alarm });
     await this.readAlarms();
   }
 
   async deleteAlarm(id: number): Promise<void> {
     await this.ble.ensureConnected();
-    await this.ble.writeCharacteristic(CHAR_ALARM_UUID, { del: id });
+    await this.ble.writeCharacteristic(this.alarmUuid, { del: id });
     await this.readAlarms();
   }
 

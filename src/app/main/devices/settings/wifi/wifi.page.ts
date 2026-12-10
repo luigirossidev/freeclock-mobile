@@ -1,9 +1,9 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent, IonHeader, IonToolbar, IonTitle, IonBackButton, IonButtons,
-  IonList, IonItem, IonLabel, IonIcon, IonInput, IonButton, IonSpinner,
+  IonList, IonItem, IonLabel, IonIcon, IonInput, IonInputPasswordToggle, IonButton, IonSpinner,
   ToastController,
 } from '@ionic/angular/standalone';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -22,10 +22,18 @@ const WIFI_SCAN_TIMEOUT_MS = 20000;
   imports: [
     CommonModule, FormsModule, TranslateModule,
     IonContent, IonHeader, IonToolbar, IonTitle, IonBackButton, IonButtons,
-    IonList, IonItem, IonLabel, IonIcon, IonInput, IonButton, IonSpinner,
+    IonList, IonItem, IonLabel, IonIcon, IonInput, IonInputPasswordToggle, IonButton, IonSpinner,
   ],
   templateUrl: './wifi.page.html',
   styles: [`
+    ion-item.selected {
+      --background: rgba(var(--ion-color-primary-rgb), 0.08);
+    }
+    .selected-form {
+      padding: 0 0 0.75rem 1rem;
+      border-left: 3px solid var(--ion-color-primary);
+      margin-bottom: 0.5rem;
+    }
     .scan-state {
       display: flex;
       flex-direction: column;
@@ -71,6 +79,7 @@ export class WifiPage implements OnDestroy {
   saving = false;
   networks: WifiNetwork[] = [];
   selectedNetwork: WifiNetwork | null = null;
+  @ViewChild('pwd') pwdInput?: IonInput;
   password = '';
   private subs: Subscription[] = [];
 
@@ -137,6 +146,8 @@ export class WifiPage implements OnDestroy {
     this.selectedNetwork = net;
     this.manualEntry = false;
     this.password = '';
+    // Il campo password compare sotto la rete scelta: focus diretto, tastiera pronta
+    if (net.e !== 'OPEN') setTimeout(() => this.pwdInput?.setFocus(), 150);
   }
 
   /** Rete nascosta o non presente in elenco: SSID inserito a mano */

@@ -18,6 +18,8 @@ export const CHAR_ALARM_UUID        = 'FC0000D0-1234-5678-9ABC-DEFF0EEC10C0';
 export const CHAR_OQ_CLOCK_UUID     = 'FC0000D0-1234-5678-9ABC-DEFF0EEC10C0';
 export const CHAR_OQ_SCROLL_UUID    = 'FC0000E0-1234-5678-9ABC-DEFF0EEC10C0';
 export const CHAR_OQ_DIGITAL_UUID   = 'FC0000F0-1234-5678-9ABC-DEFF0EEC10C0';
+// Sveglie su Oraquadra (firmware >= 2.1.0): FC0000D0 e' gia' la characteristic clock
+export const CHAR_OQ_ALARM_UUID     = 'FC000100-1234-5678-9ABC-DEFF0EEC10C0';
 
 export const BLE_DEVICE_NAME_PREFIX = 'FreeClock-';
 

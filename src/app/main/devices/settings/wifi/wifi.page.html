@@ -38,51 +38,62 @@
     </div>
   }
 
+  <!-- Rete inserita a mano: il modulo sta in alto, prima dell'elenco -->
+  @if (manualEntry && selectedNetwork) {
+    <div class="ion-margin-top">
+      <p style="font-size: 0.9rem; color: var(--ion-color-medium)">{{ 'WIFI.MANUAL_HINT' | translate }}</p>
+      <ion-item>
+        <ion-input
+          [label]="'WIFI.SSID' | translate"
+          labelPlacement="stacked"
+          [(ngModel)]="manualSsid"
+          [maxlength]="32"
+          autocapitalize="off"
+          autocorrect="off"
+        ></ion-input>
+      </ion-item>
+      <ng-container *ngTemplateOutlet="wifiForm"></ng-container>
+    </div>
+  }
+
   @if (!scanning && networks.length > 0) {
     <ion-list class="ion-margin-top">
       @for (net of networks; track net.s) {
-        <ion-item button (click)="selectNetwork(net)">
+        <ion-item button (click)="selectNetwork(net)" [class.selected]="!manualEntry && selectedNetwork?.s === net.s">
           <ion-label>
             <h2>{{ net.s }}</h2>
             <p>{{ net.r }} dBm</p>
           </ion-label>
         </ion-item>
+        <!-- Password subito sotto la rete scelta, senza scorrere in fondo all'elenco -->
+        @if (!manualEntry && selectedNetwork?.s === net.s) {
+          <div class="selected-form">
+            <ng-container *ngTemplateOutlet="wifiForm"></ng-container>
+          </div>
+        }
       }
     </ion-list>
   }
 
-  @if (selectedNetwork) {
-    <div class="ion-margin-top">
-      @if (manualEntry) {
-        <p style="font-size: 0.9rem; color: var(--ion-color-medium)">{{ 'WIFI.MANUAL_HINT' | translate }}</p>
-        <ion-item>
-          <ion-input
-            [label]="'WIFI.SSID' | translate"
-            labelPlacement="stacked"
-            [(ngModel)]="manualSsid"
-            [maxlength]="32"
-            autocapitalize="off"
-            autocorrect="off"
-          ></ion-input>
-        </ion-item>
-      } @else {
-        <h3>{{ selectedNetwork.s }}</h3>
-      }
-      @if (selectedNetwork.e !== 'OPEN') {
-        <ion-item>
-          <ion-input
-            [label]="'WIZARD.WIFI_PASSWORD' | translate"
-            labelPlacement="stacked"
-            type="password"
-            [(ngModel)]="password"
-          ></ion-input>
-        </ion-item>
-      }
-      <ion-button expand="block" [disabled]="saving || !targetSsid" (click)="saveWifi()" class="ion-margin-top">
-        @if (saving) { <ion-spinner name="crescent"></ion-spinner> }
-        @else { {{ 'COMMON.SAVE' | translate }} }
-      </ion-button>
-      <ion-button expand="block" fill="clear" [disabled]="saving" (click)="cancelSelection()">{{ 'COMMON.CANCEL' | translate }}</ion-button>
-    </div>
-  }
+  <ng-template #wifiForm>
+    @if (selectedNetwork && selectedNetwork.e !== 'OPEN') {
+      <ion-item>
+        <ion-input
+          #pwd
+          [label]="'WIZARD.WIFI_PASSWORD' | translate"
+          labelPlacement="stacked"
+          type="password"
+          [(ngModel)]="password"
+          (keyup.enter)="saveWifi()"
+        >
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+      </ion-item>
+    }
+    <ion-button expand="block" [disabled]="saving || !targetSsid" (click)="saveWifi()" class="ion-margin-top">
+      @if (saving) { <ion-spinner name="crescent"></ion-spinner> }
+      @else { {{ 'COMMON.SAVE' | translate }} }
+    </ion-button>
+    <ion-button expand="block" fill="clear" [disabled]="saving" (click)="cancelSelection()">{{ 'COMMON.CANCEL' | translate }}</ion-button>
+  </ng-template>
 </ion-content>

@@ -108,10 +108,11 @@ export class DeviceDetailPage {
     const deviceType = this.store.deviceType || paired?.deviceType || '';
     const isOraquadra = deviceType === 'oraquadra';
     this.mainSettings = isOraquadra ? this.oraquadraMain : this.freeclockMain;
-    // Sveglie: solo se il firmware le supporta (status.alarmMax, FreeClock >= 2.2.0)
-    if (!isOraquadra && this.store.alarmsSupported) {
+    // Sveglie: solo se il firmware le supporta (status.alarmMax: FreeClock >= 2.2.0,
+    // Oraquadra >= 2.1.0, che le espone su un UUID dedicato)
+    if (this.store.alarmsSupported) {
       this.mainSettings = [
-        ...this.freeclockMain,
+        ...this.mainSettings,
         { label: 'SETTINGS.ALARMS', icon: 'alarm-outline', path: 'alarms' },
       ];
     }
