@@ -271,6 +271,7 @@
     "EXIT": "Exit"
   },
   "OQ_CLOCK": {
+    "RANDOM_ALL_HINT": "Every minute the clock picks one of the other effects at random, with its own colors.",
     "TITLE": "Clock & effects",
     "POWER": "Display on",
     "PRESET": "Effect preset",

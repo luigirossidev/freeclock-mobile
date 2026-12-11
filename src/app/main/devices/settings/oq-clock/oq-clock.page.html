@@ -17,13 +17,20 @@
           }
         </ion-select>
       </ion-item>
-      <ion-item>
-        <ion-label>{{ 'OQ_CLOCK.COLOR' | translate }}</ion-label>
-        <input slot="end" type="color" [(ngModel)]="colorHex" [disabled]="draft.rainbow" />
-      </ion-item>
-      <ion-item>
-        <ion-toggle [(ngModel)]="draft.rainbow">{{ 'OQ_CLOCK.RAINBOW' | translate }}</ion-toggle>
-      </ion-item>
+      @if (draft.preset === randomAll) {
+        <!-- I colori arrivano dal preset estratto a ogni minuto -->
+        <ion-item lines="none">
+          <ion-label class="ion-text-wrap"><p>{{ 'OQ_CLOCK.RANDOM_ALL_HINT' | translate }}</p></ion-label>
+        </ion-item>
+      } @else {
+        <ion-item>
+          <ion-label>{{ 'OQ_CLOCK.COLOR' | translate }}</ion-label>
+          <input slot="end" type="color" [(ngModel)]="colorHex" [disabled]="draft.rainbow" />
+        </ion-item>
+        <ion-item>
+          <ion-toggle [(ngModel)]="draft.rainbow">{{ 'OQ_CLOCK.RAINBOW' | translate }}</ion-toggle>
+        </ion-item>
+      }
       <ion-item>
         <ion-toggle [(ngModel)]="draft.blink">{{ 'OQ_CLOCK.BLINK' | translate }}</ion-toggle>
       </ion-item>

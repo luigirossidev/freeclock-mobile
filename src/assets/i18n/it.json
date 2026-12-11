@@ -271,6 +271,7 @@
     "EXIT": "Esci"
   },
   "OQ_CLOCK": {
+    "RANDOM_ALL_HINT": "Ogni minuto l'orologio sceglie a caso uno degli altri effetti, con i suoi colori.",
     "TITLE": "Orologio ed effetti",
     "POWER": "Display acceso",
     "PRESET": "Preset effetto",

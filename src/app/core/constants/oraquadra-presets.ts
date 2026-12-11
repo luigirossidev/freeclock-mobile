@@ -1,10 +1,14 @@
-// Nomi dei 19 preset del firmware Oraquadra (indice = valore inviato via BLE).
+// Nomi dei preset del firmware Oraquadra (indice = valore inviato via BLE).
 // Corrispondono a Presets::apply() nel firmware; i nomi degli effetti restano
 // in italiano come nel progetto originale.
 export interface OqPresetEntry {
   id: number;
   name: string;
+  minFwCode?: number;  // preset disponibile solo da questo fwCode in poi
 }
+
+/** Preset 19: a ogni minuto l'effetto (con i suoi colori) di un preset 0..18 a caso */
+export const OQ_PRESET_RANDOM_ALL = 19;
 
 export const OQ_PRESETS: OqPresetEntry[] = [
   { id: 0,  name: 'Lento Casuale' },
@@ -26,4 +30,5 @@ export const OQ_PRESETS: OqPresetEntry[] = [
   { id: 16, name: 'Effetto Galaga' },
   { id: 17, name: 'Effetto Pacman' },
   { id: 18, name: 'Digitale' },
+  { id: 19, name: 'Casuale (tutti)', minFwCode: 16 },
 ];

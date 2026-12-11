@@ -271,6 +271,7 @@
     "EXIT": "Salir"
   },
   "OQ_CLOCK": {
+    "RANDOM_ALL_HINT": "Cada minuto el reloj elige al azar uno de los otros efectos, con sus propios colores.",
     "TITLE": "Reloj y efectos",
     "POWER": "Pantalla encendida",
     "PRESET": "Efecto predefinido",

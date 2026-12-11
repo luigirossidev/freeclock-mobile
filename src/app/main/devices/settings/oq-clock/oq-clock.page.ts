@@ -9,7 +9,7 @@ import {
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DeviceStoreService } from '../../../../core/services/device-store.service';
 import { OqClockConfig } from '../../../../core/models/device-config.model';
-import { OQ_PRESETS } from '../../../../core/constants/oraquadra-presets';
+import { OQ_PRESETS, OQ_PRESET_RANDOM_ALL, OqPresetEntry } from '../../../../core/constants/oraquadra-presets';
 
 @Component({
   selector: 'app-oq-clock',
@@ -25,7 +25,13 @@ import { OQ_PRESETS } from '../../../../core/constants/oraquadra-presets';
 export class OqClockPage {
   draft: OqClockConfig | null = null;
   saving = false;
-  readonly presets = OQ_PRESETS;
+  readonly randomAll = OQ_PRESET_RANDOM_ALL;
+
+  /** Preset supportati dal firmware connesso (piu' quello attivo, se non lo fosse) */
+  get presets(): OqPresetEntry[] {
+    const fwCode = this.store.status$.value?.fwCode ?? 0;
+    return OQ_PRESETS.filter(p => !p.minFwCode || fwCode >= p.minFwCode || p.id === this.draft?.preset);
+  }
 
   constructor(
     private store: DeviceStoreService,
