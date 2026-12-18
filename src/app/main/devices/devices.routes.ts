@@ -15,6 +15,15 @@ export const devicesRoutes: Routes = [
 { path: ':deviceId/wifi', loadComponent: () => import('./settings/wifi/wifi.page').then(m => m.WifiPage) },
   { path: ':deviceId/update', loadComponent: () => import('./settings/update/update.page').then(m => m.UpdatePage) },
   { path: ':deviceId/device-info', loadComponent: () => import('./settings/device-info/device-info.page').then(m => m.DeviceInfoPage) },
+  // Pagine dei dispositivi FreeClock Wave (via Wi-Fi)
+  { path: ':deviceId/wave-display', loadComponent: () => import('./settings/wave/display/wave-display.page').then(m => m.WaveDisplayPage) },
+  { path: ':deviceId/wave-location', loadComponent: () => import('./settings/wave/location/wave-location.page').then(m => m.WaveLocationPage) },
+  { path: ':deviceId/wave-alarm', loadComponent: () => import('./settings/wave/alarm/wave-alarm.page').then(m => m.WaveAlarmPage) },
+  { path: ':deviceId/wave-radio', loadComponent: () => import('./settings/wave/radio/wave-radio.page').then(m => m.WaveRadioPage) },
+  { path: ':deviceId/wave-assistant', loadComponent: () => import('./settings/wave/assistant/wave-assistant.page').then(m => m.WaveAssistantPage) },
+  { path: ':deviceId/wave-pages', loadComponent: () => import('./settings/wave/pages/wave-pages.page').then(m => m.WavePagesPage) },
+  { path: ':deviceId/wave-focus', loadComponent: () => import('./settings/wave/focus/wave-focus.page').then(m => m.WaveFocusPage) },
+  { path: ':deviceId/wave-info', loadComponent: () => import('./settings/wave/info/wave-info.page').then(m => m.WaveInfoPage) },
   // Pagine specifiche dei dispositivi Oraquadra
   { path: ':deviceId/oq-clock', loadComponent: () => import('./settings/oq-clock/oq-clock.page').then(m => m.OqClockPage) },
   { path: ':deviceId/oq-scroll', loadComponent: () => import('./settings/oq-scroll/oq-scroll.page').then(m => m.OqScrollPage) },

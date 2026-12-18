@@ -28,6 +28,13 @@
 	<string>The app uses Bluetooth to find and configure your FreeClock device.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>The app uses Bluetooth to find and configure your FreeClock device.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>The app reaches your FreeClock Wave on your home Wi-Fi to read and change its settings.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

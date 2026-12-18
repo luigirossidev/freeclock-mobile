@@ -5,9 +5,11 @@
   </ion-toolbar>
 </ion-header>
 <ion-content>
-  <div class="ion-padding-horizontal ion-padding-top">
-    <app-connection-status />
-  </div>
+  @if (!isWave) {
+    <div class="ion-padding-horizontal ion-padding-top">
+      <app-connection-status />
+    </div>
+  }
 
   <ion-list class="ion-margin-top">
     @for (entry of mainSettings; track entry.path) {
@@ -17,7 +19,7 @@
         <ion-icon name="chevron-forward" slot="end"></ion-icon>
       </ion-item>
     }
-    <ion-item button (click)="navigate('device-info')">
+    <ion-item button (click)="navigate(isWave ? 'wave-info' : 'device-info')">
       <ion-icon name="hardware-chip-outline" slot="start"></ion-icon>
       <ion-label>{{ 'DEVICE.INFO' | translate }}</ion-label>
       <ion-icon name="chevron-forward" slot="end"></ion-icon>

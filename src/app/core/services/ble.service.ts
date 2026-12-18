@@ -2,7 +2,7 @@ import { Injectable, NgZone } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { BleClient, BleDevice, dataViewToText, textToDataView, numberToUUID } from '@capacitor-community/bluetooth-le';
 import {
-  BLE_SERVICE_UUID, BLE_DEVICE_NAME_PREFIX,
+  BLE_SERVICE_UUID, BLE_DEVICE_NAME_PREFIXES,
   CHAR_WIFI_UUID, CHAR_WIFI_SCAN_UUID, CHAR_STATUS_UUID, CHAR_COMMAND_UUID, CHAR_AUTH_UUID,
 } from '../constants/ble-uuids';
 import { DeviceStatus, WifiScanResult, WifiNetwork, DeviceCommandType } from '../models/device-config.model';
@@ -46,7 +46,7 @@ export class BleService {
       (result) => {
         this.ngZone.run(() => {
           const name = result.device.name || result.localName || '';
-          if (name.startsWith(BLE_DEVICE_NAME_PREFIX)) {
+          if (BLE_DEVICE_NAME_PREFIXES.some(p => name.startsWith(p))) {
             const exists = devices.find(d => d.deviceId === result.device.deviceId);
             if (!exists) {
               devices.push(result.device);

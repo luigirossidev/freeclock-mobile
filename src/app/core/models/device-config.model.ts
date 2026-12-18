@@ -148,6 +148,8 @@ export interface DeviceStatus {
   timeOk?: boolean;     // ora sincronizzata (firmware >= 2.2.0): le sveglie possono suonare
   alarmMax?: number;    // presente se il firmware supporta le sveglie
   melodyPage?: number;  // presente se la lista melodie si legge a pagine
+  host?: string;        // FreeClock Wave: nome mDNS ('phosphor-8bd0.local')
+  setup?: boolean;      // FreeClock Wave: in modalita' configurazione
 }
 
 export interface MelodyItem {

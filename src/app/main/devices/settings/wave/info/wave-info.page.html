@@ -1,0 +1,26 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+    <ion-title>{{ 'DEVICE.INFO' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))"><ion-refresher-content></ion-refresher-content></ion-refresher>
+  @if (status) {
+    <ion-list>
+      <ion-item><ion-label>{{ 'FCWAVE.FIRMWARE' | translate }}</ion-label><ion-note slot="end">{{ status.fw }}</ion-note></ion-item>
+      <ion-item><ion-label>{{ 'FCWAVE.ADDRESS' | translate }}</ion-label><ion-note slot="end">{{ status.ip }}</ion-note></ion-item>
+      @if (host) {
+        <ion-item><ion-label>{{ 'FCWAVE.NAME' | translate }}</ion-label><ion-note slot="end">{{ host }}</ion-note></ion-item>
+      }
+      <ion-item><ion-label>{{ 'FCWAVE.SIGNAL' | translate }}</ion-label><ion-note slot="end">{{ status.rssi }} dBm</ion-note></ion-item>
+      <ion-item><ion-label>{{ 'FCWAVE.BATTERY' | translate }}</ion-label>
+        <ion-note slot="end">{{ status.battery_pct }}%@if (status.charging) { · {{ 'FCWAVE.CHARGING' | translate }} }</ion-note></ion-item>
+      <ion-item><ion-label>{{ 'FCWAVE.UPTIME' | translate }}</ion-label><ion-note slot="end">{{ uptime(status.uptime_s) }}</ion-note></ion-item>
+    </ion-list>
+  }
+
+  <ion-item-divider><ion-label>{{ 'FCWAVE.WIFI' | translate }}</ion-label></ion-item-divider>
+  <ion-note style="display:block" class="ion-padding-vertical">{{ 'FCWAVE.SETUP_AGAIN_HINT' | translate }}</ion-note>
+  <ion-button expand="block" fill="outline" [disabled]="saving" (click)="setupAgain()">{{ 'FCWAVE.SETUP_AGAIN' | translate }}</ion-button>
+</ion-content>

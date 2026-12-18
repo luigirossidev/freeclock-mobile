@@ -1,0 +1,39 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+    <ion-title>{{ 'FCWAVE.LOCATION' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  @if (draft) {
+    <ion-item lines="none">
+      <ion-icon name="location-outline" slot="start" color="primary"></ion-icon>
+      <ion-label>
+        <p>{{ 'FCWAVE.CITY_NOW' | translate }}</p>
+        <h2>{{ draft.city || '—' }}</h2>
+      </ion-label>
+    </ion-item>
+
+    <ion-searchbar [(ngModel)]="query" [placeholder]="'FCWAVE.CITY_SEARCH' | translate" [debounce]="0"
+      (keyup.enter)="search()" (ionClear)="results = []; searched = false"></ion-searchbar>
+
+    @if (searching || saving) {
+      <div class="ion-text-center ion-padding"><ion-spinner name="crescent"></ion-spinner></div>
+    }
+
+    <ion-list>
+      @for (p of results; track p.latitude + ',' + p.longitude) {
+        <ion-item button (click)="pick(p)" [disabled]="saving">
+          <ion-label>
+            <h2>{{ p.name }}</h2>
+            <p>{{ where(p) }}</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+    @if (searched && !results.length) {
+      <ion-note class="ion-padding">{{ 'FCWAVE.NOTHING_FOUND' | translate }}</ion-note>
+    }
+    <ion-note class="ion-padding-top" style="display:block">{{ 'FCWAVE.CITY_HINT' | translate }}</ion-note>
+  }
+</ion-content>

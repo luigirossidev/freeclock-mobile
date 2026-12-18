@@ -24,7 +24,7 @@
     <ion-list>
       @for (device of devices; track device.id) {
         <ion-item button (click)="connectDevice(device)">
-          <ion-icon name="bluetooth" slot="start" color="primary"></ion-icon>
+          <ion-icon [name]="device.deviceType === 'fcWave' ? 'wifi' : 'bluetooth'" slot="start" color="primary"></ion-icon>
           <ion-label>
             <h2>{{ device.alias || device.name }}</h2>
             @if (device.alias) {

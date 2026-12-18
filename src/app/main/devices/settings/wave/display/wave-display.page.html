@@ -1,0 +1,73 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+    <ion-title>{{ 'FCWAVE.DISPLAY' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  @if (theme) {
+    <ion-list>
+      <ion-item-divider><ion-label>{{ 'FCWAVE.THEME' | translate }}</ion-label></ion-item-divider>
+      <ion-segment [value]="theme" (ionChange)="setTheme($any($event.detail.value))" [disabled]="saving">
+        @for (t of themes; track t.key) {
+          <ion-segment-button [value]="t.key"><ion-label>{{ t.name }}</ion-label></ion-segment-button>
+        }
+      </ion-segment>
+      <ion-item>
+        <ion-toggle [checked]="naturalScenes" (ionChange)="setNatural($event.detail.checked)" [disabled]="saving">
+          {{ 'FCWAVE.NATURAL_SCENES' | translate }}
+        </ion-toggle>
+      </ion-item>
+    </ion-list>
+  }
+
+  @if (draft) {
+    <ion-list>
+      <ion-item-divider><ion-label>{{ 'FCWAVE.LANGUAGE' | translate }}</ion-label></ion-item-divider>
+      <ion-item>
+        <ion-select [label]="'FCWAVE.LANGUAGE' | translate" labelPlacement="stacked" interface="popover" [(ngModel)]="draft.lang">
+          @for (l of languages; track l.code) {
+            <ion-select-option [value]="l.code">{{ l.name }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+
+      <ion-item-divider><ion-label>{{ 'FCWAVE.CLOCK' | translate }}</ion-label></ion-item-divider>
+      <ion-segment [(ngModel)]="draft.h24">
+        <ion-segment-button [value]="true"><ion-label>24 h</ion-label></ion-segment-button>
+        <ion-segment-button [value]="false"><ion-label>12 h</ion-label></ion-segment-button>
+      </ion-segment>
+
+      <ion-item-divider><ion-label>{{ 'FCWAVE.TEMPERATURE' | translate }}</ion-label></ion-item-divider>
+      <ion-segment [(ngModel)]="draft.unit">
+        <ion-segment-button value="c"><ion-label>°C</ion-label></ion-segment-button>
+        <ion-segment-button value="f"><ion-label>°F</ion-label></ion-segment-button>
+      </ion-segment>
+
+      <ion-item-divider><ion-label>{{ 'FCWAVE.NIGHT_DIM' | translate }}</ion-label></ion-item-divider>
+      <ion-item>
+        <ion-select [label]="'FCWAVE.NIGHT_DIM_HINT' | translate" labelPlacement="stacked" interface="popover" [(ngModel)]="draft.night">
+          <ion-select-option [value]="0">{{ 'FCWAVE.OFF' | translate }}</ion-select-option>
+          <ion-select-option [value]="1">22:00 – 07:00</ion-select-option>
+          <ion-select-option [value]="2">23:00 – 07:00</ion-select-option>
+          <ion-select-option [value]="3">00:00 – 08:00</ion-select-option>
+        </ion-select>
+      </ion-item>
+
+      <ion-item-divider><ion-label>{{ 'FCWAVE.SAVER' | translate }}</ion-label></ion-item-divider>
+      <ion-item>
+        <ion-select [label]="'FCWAVE.SAVER_HINT' | translate" labelPlacement="stacked" interface="popover" [(ngModel)]="draft.saver">
+          <ion-select-option [value]="0">{{ 'FCWAVE.SAVER_LOW' | translate }}</ion-select-option>
+          <ion-select-option [value]="1">{{ 'FCWAVE.ON' | translate }}</ion-select-option>
+          <ion-select-option [value]="2">{{ 'FCWAVE.OFF' | translate }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+    </ion-list>
+  }
+</ion-content>
+<ion-footer class="ion-padding">
+  <ion-button expand="block" [disabled]="saving || !draft" (click)="send()">
+    @if (saving) { <ion-spinner name="crescent"></ion-spinner> }
+    @else { {{ 'DEVICES.SEND_SETTINGS' | translate }} }
+  </ion-button>
+</ion-footer>

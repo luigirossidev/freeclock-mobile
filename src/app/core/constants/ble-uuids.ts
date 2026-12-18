@@ -22,5 +22,8 @@ export const CHAR_OQ_DIGITAL_UUID   = 'FC0000F0-1234-5678-9ABC-DEFF0EEC10C0';
 export const CHAR_OQ_ALARM_UUID     = 'FC000100-1234-5678-9ABC-DEFF0EEC10C0';
 
 export const BLE_DEVICE_NAME_PREFIX = 'FreeClock-';
+// FreeClock Wave (Phosphor): si annuncia via BLE solo durante la configurazione
+export const BLE_DEVICE_NAME_PREFIXES = [BLE_DEVICE_NAME_PREFIX, 'fcWave-'];
 
 export const DEVICE_TYPE_ORAQUADRA  = 'oraquadra';
+export const DEVICE_TYPE_FCWAVE     = 'fcWave';

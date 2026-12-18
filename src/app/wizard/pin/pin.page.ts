@@ -87,9 +87,14 @@ export class PinPage {
         // Il tipo di dispositivo (FreeClock classico o Oraquadra) arriva dallo
         // status BLE e determina quali impostazioni mostrera' l'app
         let deviceType: string | undefined;
+        let host: string | undefined;
+        let ip: string | undefined;
         try {
           const status = await this.ble.readCharacteristic<DeviceStatus>(CHAR_STATUS_UUID);
           deviceType = status.deviceType;
+          // FreeClock Wave: indirizzo in rete (gia' collegata se si rifa' la configurazione)
+          host = status.host;
+          ip = status.wifi && status.ip !== '0.0.0.0' ? status.ip : undefined;
         } catch {
           // Non bloccante: verra' riletto alla prossima connessione
         }
@@ -99,6 +104,8 @@ export class PinPage {
           name: this.deviceName || 'FreeClock',
           pin,
           deviceType,
+          ...(host ? { host } : {}),
+          ...(ip ? { ip } : {}),
         });
         this.router.navigate(['/wizard/wifi-setup']);
       } else {

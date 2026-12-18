@@ -12,6 +12,7 @@ import {
   chatbubblesOutline, contrastOutline, wifiOutline,
   hardwareChipOutline, chevronForward, cloudDownloadOutline, musicalNotesOutline,
   colorPaletteOutline, textOutline, appsOutline, globeOutline, alarmOutline,
+  locationOutline, radioOutline, micOutline, hourglassOutline, layersOutline,
 } from 'ionicons/icons';
 import { BleService } from '../../core/services/ble.service';
 import { DeviceStoreService } from '../../core/services/device-store.service';
@@ -70,6 +71,21 @@ export class DeviceDetailPage {
     { label: 'SETTINGS.QUOTE_QUIZ',  icon: 'chatbubbles-outline',    path: 'quote-quiz' },
   ];
 
+  // Menu FreeClock Wave (firmware Phosphor): tutto via Wi-Fi
+  private readonly waveMain: SettingEntry[] = [
+    { label: 'FCWAVE.DISPLAY',       icon: 'contrast-outline',       path: 'wave-display' },
+    { label: 'FCWAVE.LOCATION',      icon: 'location-outline',       path: 'wave-location' },
+    { label: 'FCWAVE.ALARM',         icon: 'alarm-outline',          path: 'wave-alarm' },
+  ];
+
+  private readonly waveFeatures: SettingEntry[] = [
+    { label: 'FCWAVE.RADIO',         icon: 'radio-outline',          path: 'wave-radio' },
+    { label: 'FCWAVE.ASSISTANT',     icon: 'mic-outline',            path: 'wave-assistant' },
+    { label: 'FCWAVE.PAGES',         icon: 'layers-outline',         path: 'wave-pages' },
+    { label: 'FCWAVE.FOCUS',         icon: 'hourglass-outline',      path: 'wave-focus' },
+  ];
+
+  isWave = false;
   mainSettings: SettingEntry[] = this.freeclockMain;
   featureSettings: SettingEntry[] = this.freeclockFeatures;
 
@@ -89,6 +105,7 @@ export class DeviceDetailPage {
       chatbubblesOutline, contrastOutline, wifiOutline,
       hardwareChipOutline, chevronForward, cloudDownloadOutline, musicalNotesOutline,
       colorPaletteOutline, textOutline, appsOutline, globeOutline, alarmOutline,
+      locationOutline, radioOutline, micOutline, hourglassOutline, layersOutline,
     });
   }
 
@@ -106,6 +123,13 @@ export class DeviceDetailPage {
     // Il menu dipende dal tipo di dispositivo: lo status letto alla connessione
     // e' autoritativo, il valore memorizzato copre l'apertura senza status
     const deviceType = this.store.deviceType || paired?.deviceType || '';
+    this.isWave = deviceType === 'fcWave';
+    if (this.isWave) {
+      // Niente Bluetooth: la connessione e' quella HTTP aperta dall'elenco
+      this.mainSettings = this.waveMain;
+      this.featureSettings = this.waveFeatures;
+      return;
+    }
     const isOraquadra = deviceType === 'oraquadra';
     this.mainSettings = isOraquadra ? this.oraquadraMain : this.freeclockMain;
     // Sveglie: solo se il firmware le supporta (status.alarmMax: FreeClock >= 2.2.0,

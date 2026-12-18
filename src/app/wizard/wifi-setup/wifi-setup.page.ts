@@ -8,6 +8,8 @@ import { addIcons } from 'ionicons';
 import { wifiOutline } from 'ionicons/icons';
 import { Subscription, firstValueFrom, filter, timeout } from 'rxjs';
 import { BleService } from '../../core/services/ble.service';
+import { StorageService } from '../../core/services/storage.service';
+import { DEVICE_TYPE_FCWAVE } from '../../core/constants/ble-uuids';
 import { WifiNetwork } from '../../core/models/device-config.model';
 
 const WIFI_SCAN_TIMEOUT_MS = 20000;
@@ -65,7 +67,7 @@ export class WifiSetupPage implements OnDestroy {
   password = '';
   private sub?: Subscription;
 
-  constructor(private ble: BleService, private router: Router) {
+  constructor(private ble: BleService, private router: Router, private storage: StorageService) {
     addIcons({ wifiOutline });
   }
 
@@ -140,6 +142,12 @@ export class WifiSetupPage implements OnDestroy {
     return this.manualEntry ? this.manualSsid.trim() : (this.selectedNetwork?.s ?? '');
   }
 
+  private async rememberAddress(ip: string, host?: string) {
+    const id = this.ble.connectedDeviceId$.value;
+    const device = (await this.storage.getPairedDevices()).find(d => d.id === id);
+    if (device) await this.storage.addPairedDevice({ ...device, ip, host: host ?? device.host });
+  }
+
   async connectWifi() {
     if (!this.selectedNetwork || !this.targetSsid) return;
     this.connecting = true;
@@ -157,6 +165,8 @@ export class WifiSetupPage implements OnDestroy {
       );
 
       if (status.wifi) {
+        // FreeClock Wave: dopo la configurazione spegne il Bluetooth e l'app la raggiunge via Wi-Fi
+        if (status.deviceType === DEVICE_TYPE_FCWAVE) await this.rememberAddress(status.ip, status.host);
         this.router.navigate(['/wizard/timezone']);
       } else {
         this.wifiError = true;

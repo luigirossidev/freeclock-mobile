@@ -1,0 +1,26 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+    <ion-title>{{ 'FCWAVE.PAGES' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <ion-note>{{ 'FCWAVE.PAGES_HINT' | translate }}</ion-note>
+  @if (draft) {
+    <ion-list class="ion-margin-top">
+      @for (p of pages; track p.key) {
+        <ion-item>
+          <ion-toggle [checked]="p.locked || shown(p.key)" [disabled]="p.locked" (ionChange)="setShown(p.key, $event.detail.checked)">
+            {{ p.label | translate }}
+          </ion-toggle>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>
+<ion-footer class="ion-padding">
+  <ion-button expand="block" [disabled]="saving || !draft" (click)="send()">
+    @if (saving) { <ion-spinner name="crescent"></ion-spinner> }
+    @else { {{ 'DEVICES.SEND_SETTINGS' | translate }} }
+  </ion-button>
+</ion-footer>

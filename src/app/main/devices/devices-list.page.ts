@@ -9,11 +9,13 @@ import {
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { addIcons } from 'ionicons';
-import { add, bluetooth, bluetoothOutline, trashOutline, pencilOutline, shieldCheckmarkOutline } from 'ionicons/icons';
+import { add, bluetooth, bluetoothOutline, trashOutline, pencilOutline, shieldCheckmarkOutline, wifi } from 'ionicons/icons';
 import { BleService } from '../../core/services/ble.service';
 import { DeviceStoreService } from '../../core/services/device-store.service';
 import { StorageService } from '../../core/services/storage.service';
 import { PairedDevice } from '../../core/models/paired-device.model';
+import { FcWaveService } from '../../core/services/fcwave.service';
+import { DEVICE_TYPE_FCWAVE } from '../../core/constants/ble-uuids';
 
 @Component({
   selector: 'app-devices-list',
@@ -92,8 +94,9 @@ export class DevicesListPage implements OnDestroy {
     private alertCtrl: AlertController,
     private toastCtrl: ToastController,
     private translate: TranslateService,
+    private fcwave: FcWaveService,
   ) {
-    addIcons({ add, bluetooth, bluetoothOutline, trashOutline, pencilOutline, shieldCheckmarkOutline });
+    addIcons({ add, bluetooth, bluetoothOutline, trashOutline, pencilOutline, shieldCheckmarkOutline, wifi });
     this.devicesSub = this.storage.pairedDevices$.subscribe(devices => {
       this.devices = devices;
     });
@@ -113,6 +116,25 @@ export class DevicesListPage implements OnDestroy {
 
   async connectDevice(device: PairedDevice) {
     this.connecting = true;
+    // FreeClock Wave: Bluetooth solo in configurazione, poi via Wi-Fi
+    if (device.deviceType === DEVICE_TYPE_FCWAVE) {
+      try {
+        await this.fcwave.connect(device);
+        this.router.navigate(['/main/devices', device.id]);
+      } catch {
+        const alert = await this.alertCtrl.create({
+          header: this.translate.instant('DEVICES.CONNECT_FAILED'),
+          message: this.translate.instant('FCWAVE.NOT_REACHABLE'),
+          buttons: [
+            { text: this.translate.instant('COMMON.CANCEL'), role: 'cancel' },
+            { text: this.translate.instant('COMMON.RETRY'), handler: () => this.connectDevice(device) },
+          ],
+        });
+        await alert.present();
+      }
+      this.connecting = false;
+      return;
+    }
     try {
       await this.ble.initialize();
       await this.ble.connect(device.id);

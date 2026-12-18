@@ -1,0 +1,48 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+    <ion-title>{{ 'FCWAVE.ASSISTANT' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  @if (draft) {
+    <ion-list>
+      <ion-item>
+        <ion-toggle [(ngModel)]="draft.wake">{{ 'FCWAVE.WAKE_WORD' | translate }}</ion-toggle>
+      </ion-item>
+      <ion-note>{{ 'FCWAVE.WAKE_HINT' | translate }}</ion-note>
+
+      <ion-item-divider><ion-label>{{ 'FCWAVE.ASSIST_LOOK' | translate }}</ion-label></ion-item-divider>
+      <ion-segment [(ngModel)]="draft.assist">
+        <ion-segment-button value="kitt"><ion-label>KITT</ion-label></ion-segment-button>
+        <ion-segment-button value="bot"><ion-label>Bot</ion-label></ion-segment-button>
+      </ion-segment>
+
+      <ion-item-divider><ion-label>{{ 'FCWAVE.TALK' | translate }}</ion-label></ion-item-divider>
+      <ion-segment [(ngModel)]="draft.talk">
+        <ion-segment-button value="single"><ion-label>{{ 'FCWAVE.TALK_SINGLE' | translate }}</ion-label></ion-segment-button>
+        <ion-segment-button value="chat"><ion-label>{{ 'FCWAVE.TALK_CHAT' | translate }}</ion-label></ion-segment-button>
+      </ion-segment>
+      <ion-note>{{ 'FCWAVE.TALK_HINT' | translate }}</ion-note>
+
+      <ion-item-divider><ion-label>{{ 'FCWAVE.PRESS' | translate }}</ion-label></ion-item-divider>
+      <ion-segment [(ngModel)]="draft.press">
+        <ion-segment-button value="hold"><ion-label>{{ 'FCWAVE.PRESS_HOLD' | translate }}</ion-label></ion-segment-button>
+        <ion-segment-button value="tap"><ion-label>{{ 'FCWAVE.PRESS_TAP' | translate }}</ion-label></ion-segment-button>
+      </ion-segment>
+
+      <ion-item-divider><ion-label>{{ 'FCWAVE.SERVER' | translate }}</ion-label></ion-item-divider>
+      <ion-item>
+        <ion-input type="url" [label]="'FCWAVE.SERVER_OTA' | translate" labelPlacement="stacked" [(ngModel)]="draft.ota"></ion-input>
+        <ion-button slot="end" fill="clear" (click)="defaultServer()">xiaozhi.me</ion-button>
+      </ion-item>
+      <ion-note>{{ 'FCWAVE.SERVER_HINT' | translate }}</ion-note>
+    </ion-list>
+  }
+</ion-content>
+<ion-footer class="ion-padding">
+  <ion-button expand="block" [disabled]="saving || !draft" (click)="send()">
+    @if (saving) { <ion-spinner name="crescent"></ion-spinner> }
+    @else { {{ 'DEVICES.SEND_SETTINGS' | translate }} }
+  </ion-button>
+</ion-footer>

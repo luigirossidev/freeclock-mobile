@@ -1,0 +1,91 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+    <ion-title>{{ 'FCWAVE.RADIO' | translate }}</ion-title>
+    @if (playing) {
+      <ion-buttons slot="end"><ion-button (click)="stopTest()"><ion-icon slot="icon-only" name="stop"></ion-icon></ion-button></ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  @if (draft) {
+    <ion-note>{{ 'FCWAVE.RADIO_HINT' | translate }}</ion-note>
+
+    <ion-item-divider><ion-label>{{ 'FCWAVE.GROUPS' | translate }} ({{ draft.groups.length }}/7)</ion-label></ion-item-divider>
+    <ion-segment [scrollable]="true" [value]="group" (ionChange)="group = +$any($event.detail.value)">
+      @for (g of draft.groups; track $index) {
+        <ion-segment-button [value]="$index"><ion-label>{{ g.key }}</ion-label></ion-segment-button>
+      }
+    </ion-segment>
+
+    @if (draft.groups[group]; as g) {
+      <ion-list>
+        <ion-item>
+          <ion-input [label]="'FCWAVE.GROUP_KEY' | translate" labelPlacement="stacked" maxlength="6" [(ngModel)]="g.key"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input [label]="'FCWAVE.GROUP_NAME' | translate" labelPlacement="stacked" maxlength="16" [(ngModel)]="g.name"></ion-input>
+        </ion-item>
+      </ion-list>
+      <div class="ion-text-center">
+        <ion-button fill="clear" size="small" [disabled]="group === 0" (click)="moveGroup(-1)"><ion-icon slot="icon-only" name="chevron-back"></ion-icon></ion-button>
+        <ion-button fill="clear" size="small" [disabled]="group === draft.groups.length - 1" (click)="moveGroup(1)"><ion-icon slot="icon-only" name="chevron-forward"></ion-icon></ion-button>
+        <ion-button fill="clear" size="small" color="danger" [disabled]="draft.groups.length <= 1" (click)="deleteGroup()"><ion-icon slot="start" name="trash-outline"></ion-icon>{{ 'FCWAVE.DELETE_GROUP' | translate }}</ion-button>
+        <ion-button fill="clear" size="small" [disabled]="!canAddGroup" (click)="addGroup()"><ion-icon slot="start" name="add"></ion-icon>{{ 'FCWAVE.ADD_GROUP' | translate }}</ion-button>
+      </div>
+
+      <ion-item-divider><ion-label>{{ 'FCWAVE.STATIONS' | translate }} ({{ draft.stations.length }}/60)</ion-label></ion-item-divider>
+      <ion-list>
+        <ion-reorder-group [disabled]="false" (ionItemReorder)="reorder($any($event))">
+          @for (st of stations; track st) {
+            <ion-item>
+              <ion-label>
+                <h2>{{ st.name }}</h2>
+                <p>{{ st.url }}</p>
+              </ion-label>
+              <ion-button slot="end" fill="clear" (click)="test(st.url)" [disabled]="saving"><ion-icon slot="icon-only" name="play"></ion-icon></ion-button>
+              <ion-button slot="end" fill="clear" (click)="editStation(st)"><ion-icon slot="icon-only" name="create-outline"></ion-icon></ion-button>
+              <ion-button slot="end" fill="clear" color="danger" (click)="removeStation(st)"><ion-icon slot="icon-only" name="trash-outline"></ion-icon></ion-button>
+              <ion-reorder slot="end"></ion-reorder>
+            </ion-item>
+          }
+        </ion-reorder-group>
+      </ion-list>
+      @if (!stations.length) {
+        <ion-note>{{ 'FCWAVE.NO_STATIONS' | translate }}</ion-note>
+      }
+
+      <ion-item-divider><ion-label>{{ 'FCWAVE.ADD_STATION' | translate }} → {{ g.key }}</ion-label></ion-item-divider>
+      <ion-searchbar [(ngModel)]="query" [placeholder]="'FCWAVE.STATION_SEARCH' | translate" [debounce]="0"
+        (keyup.enter)="search()" (ionClear)="found = []; searched = false"></ion-searchbar>
+      <ion-button fill="clear" size="small" [disabled]="!canAddStation" (click)="editStation()">
+        <ion-icon slot="start" name="link-outline"></ion-icon>{{ 'FCWAVE.ADD_BY_URL' | translate }}
+      </ion-button>
+      @if (searching) {
+        <div class="ion-text-center ion-padding"><ion-spinner name="crescent"></ion-spinner></div>
+      }
+      <ion-list>
+        @for (f of found; track f.url) {
+          <ion-item>
+            <ion-label>
+              <h2>{{ f.name }}</h2>
+              <p>{{ f.meta }}</p>
+            </ion-label>
+            <ion-button slot="end" fill="clear" (click)="test(f.url)" [disabled]="saving"><ion-icon slot="icon-only" name="play"></ion-icon></ion-button>
+            <ion-button slot="end" fill="clear" [disabled]="isAdded(f.url) || !canAddStation" (click)="addFound(f)"><ion-icon slot="icon-only" name="add"></ion-icon></ion-button>
+          </ion-item>
+        }
+      </ion-list>
+      @if (searched && !found.length) {
+        <ion-note>{{ 'FCWAVE.NOTHING_FOUND' | translate }}</ion-note>
+      }
+      <ion-note style="display:block" class="ion-padding-top">{{ 'FCWAVE.CODEC_HINT' | translate }}</ion-note>
+    }
+  }
+</ion-content>
+<ion-footer class="ion-padding">
+  <ion-button expand="block" [disabled]="saving || !draft" (click)="send()">
+    @if (saving) { <ion-spinner name="crescent"></ion-spinner> }
+    @else { {{ 'DEVICES.SEND_SETTINGS' | translate }} }
+  </ion-button>
+</ion-footer>
