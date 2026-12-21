@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import {
   IonContent, IonHeader, IonToolbar, IonTitle, IonBackButton, IonButtons, IonList, IonItem, IonFooter,
-  IonButton, IonSpinner, IonToggle, IonNote,
+  IonButton, IonSpinner, IonToggle, IonNote, IonLabel, IonItemDivider,
+  IonSegment, IonSegmentButton,
 } from '@ionic/angular/standalone';
 import { TranslateModule } from '@ngx-translate/core';
 import { FCWAVE_PAGES } from '../../../../../core/models/fcwave.model';
@@ -11,9 +13,10 @@ import { WaveSettingsPage } from '../wave-base';
   selector: 'app-wave-pages',
   standalone: true,
   imports: [
-    TranslateModule,
+    FormsModule, TranslateModule,
     IonContent, IonHeader, IonToolbar, IonTitle, IonBackButton, IonButtons, IonList, IonItem, IonFooter,
-    IonButton, IonSpinner, IonToggle, IonNote,
+    IonButton, IonSpinner, IonToggle, IonNote, IonLabel, IonItemDivider,
+    IonSegment, IonSegmentButton,
   ],
   templateUrl: './wave-pages.page.html',
 })
@@ -32,6 +35,6 @@ export class WavePagesPage extends WaveSettingsPage {
   }
 
   send() {
-    this.save(['hide']);
+    this.save(['hide', 'cards']);
   }
 }

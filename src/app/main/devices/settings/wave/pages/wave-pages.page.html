@@ -15,6 +15,13 @@
           </ion-toggle>
         </ion-item>
       }
+      @if (draft.cards) {
+        <ion-item-divider><ion-label>{{ 'FCWAVE.CARD_GAME' | translate }}</ion-label></ion-item-divider>
+        <ion-segment [(ngModel)]="draft.cards">
+          <ion-segment-button value="settemezzo"><ion-label>{{ 'FCWAVE.CARDS_SETTEMEZZO' | translate }}</ion-label></ion-segment-button>
+          <ion-segment-button value="blackjack"><ion-label>{{ 'FCWAVE.CARDS_BLACKJACK' | translate }}</ion-label></ion-segment-button>
+        </ion-segment>
+      }
     </ion-list>
   }
 </ion-content>

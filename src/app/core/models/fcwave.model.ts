@@ -5,6 +5,7 @@
 
 export type FcWaveLang = 'en' | 'tr' | 'it';
 export type FcWaveTheme = 'vfd' | 'c64' | 'amiga' | 'atari';
+export type FcWaveCards = 'settemezzo' | 'blackjack';
 export type FcWaveRepeat = 'daily' | 'weekdays' | 'days' | 'once';
 
 export interface FcWaveRadioGroup {
@@ -37,6 +38,7 @@ export interface FcWaveSettings {
   press: 'hold' | 'tap';
   wake: boolean;
   ota: string;
+  cards: FcWaveCards | null;  // gioco di carte della pagina Giochi; null = firmware senza la scelta
   groups: FcWaveRadioGroup[];
   stations: FcWaveStation[];
 }
@@ -98,7 +100,7 @@ export function parseFcWaveSettings(text: string): FcWaveSettings {
   const s: FcWaveSettings = {
     city: '', lat: 0, lon: 0, lang: 'it', h24: true, unit: 'c', night: 0, saver: 0, days: '', hide: [],
     focus: 25, short: 5, long: 15, assist: 'kitt', talk: 'single', press: 'hold', wake: false,
-    ota: FCWAVE_DEFAULT_OTA, groups: [], stations: [],
+    ota: FCWAVE_DEFAULT_OTA, cards: null, groups: [], stations: [],
   };
   for (const raw of text.split('\n')) {
     const line = raw.replace(/\r$/, '');
@@ -125,6 +127,7 @@ export function parseFcWaveSettings(text: string): FcWaveSettings {
       case 'press': s.press = v.startsWith('tap') ? 'tap' : 'hold'; break;
       case 'wake': s.wake = v.startsWith('on'); break;
       case 'ota': s.ota = v.trim(); break;
+      case 'cards': s.cards = v.startsWith('blackjack') ? 'blackjack' : 'settemezzo'; break;
       case 'group': {
         const bar = v.indexOf('|');
         s.groups.push(bar < 0 ? { key: v, name: v } : { key: v.slice(0, bar), name: v.slice(bar + 1) });
@@ -163,6 +166,7 @@ export function serializeFcWaveSettings(s: Partial<FcWaveSettings>): string {
   if (s.press !== undefined) out.push(`press=${s.press}`);
   if (s.wake !== undefined) out.push(`wake=${s.wake ? 'on' : 'off'}`);
   if (s.ota !== undefined) out.push(`ota=${clean(s.ota)}`);
+  if (s.cards) out.push(`cards=${s.cards}`);
   if (s.groups !== undefined) for (const g of s.groups) out.push(`group=${clean(g.key)}|${clean(g.name)}`);
   if (s.stations !== undefined) for (const st of s.stations) out.push(`station=${st.group}|${clean(st.name)}|${clean(st.url)}`);
   return out.join('\n') + '\n';
