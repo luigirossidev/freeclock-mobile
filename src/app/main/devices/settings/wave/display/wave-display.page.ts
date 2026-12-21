@@ -19,7 +19,7 @@ import { WaveSettingsPage } from '../wave-base';
   templateUrl: './wave-display.page.html',
 })
 export class WaveDisplayPage extends WaveSettingsPage {
-  readonly languages = [{ code: 'it', name: 'Italiano' }, { code: 'en', name: 'English' }, { code: 'tr', name: 'Türkçe' }];
+  readonly languages = [{ code: 'it', name: 'Italiano' }, { code: 'en', name: 'English' }, { code: 'es', name: 'Español' }, { code: 'tr', name: 'Türkçe' }];
   readonly themes: { key: FcWaveTheme; name: string }[] = [
     { key: 'vfd', name: 'VFD' }, { key: 'c64', name: 'C64' }, { key: 'amiga', name: 'Amiga' }, { key: 'atari', name: 'Atari' },
   ];

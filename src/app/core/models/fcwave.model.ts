@@ -3,7 +3,7 @@
 // Le impostazioni sono il file di testo della scheda, una riga chiave=valore (GET /api/settings le restituisce,
 // POST /api/settings le accetta anche in parte: le righe group/station, se presenti, sostituiscono le liste intere).
 
-export type FcWaveLang = 'en' | 'tr' | 'it';
+export type FcWaveLang = 'en' | 'tr' | 'it' | 'es';
 export type FcWaveTheme = 'vfd' | 'c64' | 'amiga' | 'atari';
 export type FcWaveCards = 'settemezzo' | 'blackjack';
 export type FcWaveRepeat = 'daily' | 'weekdays' | 'days' | 'once';
@@ -123,7 +123,7 @@ export function parseFcWaveSettings(text: string): FcWaveSettings {
       case 'city': s.city = v; break;
       case 'lat': s.lat = parseFloat(v) || 0; break;
       case 'lon': s.lon = parseFloat(v) || 0; break;
-      case 'lang': s.lang = v.startsWith('tr') ? 'tr' : v.startsWith('it') ? 'it' : 'en'; break;
+      case 'lang': s.lang = v.startsWith('tr') ? 'tr' : v.startsWith('it') ? 'it' : v.startsWith('es') ? 'es' : 'en'; break;
       case 'h24': s.h24 = parseInt(v, 10) !== 0; break;
       case 'unit': s.unit = v.startsWith('f') ? 'f' : 'c'; break;
       case 'night': s.night = parseInt(v, 10) || 0; break;
