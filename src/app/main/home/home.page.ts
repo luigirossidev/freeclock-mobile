@@ -9,7 +9,7 @@ import {
 } from '@ionic/angular/standalone';
 import { TranslateModule } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
-import { bluetooth, chevronForward, wifiOutline, refreshOutline } from 'ionicons/icons';
+import { bluetooth, chevronForward, wifi, wifiOutline, refreshOutline } from 'ionicons/icons';
 import { StorageService } from '../../core/services/storage.service';
 import { PairedDevice } from '../../core/models/paired-device.model';
 import { NewsService, NewsListItem, MEDIA_BASE } from '../../core/services/news.service';
@@ -38,7 +38,7 @@ export class HomePage {
     private router: Router,
     private newsService: NewsService,
   ) {
-    addIcons({ bluetooth, chevronForward, wifiOutline, refreshOutline });
+    addIcons({ bluetooth, chevronForward, wifi, wifiOutline, refreshOutline });
   }
 
   async ionViewWillEnter() {
