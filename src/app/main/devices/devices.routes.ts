@@ -23,6 +23,7 @@ export const devicesRoutes: Routes = [
   { path: ':deviceId/wave-assistant', loadComponent: () => import('./settings/wave/assistant/wave-assistant.page').then(m => m.WaveAssistantPage) },
   { path: ':deviceId/wave-pages', loadComponent: () => import('./settings/wave/pages/wave-pages.page').then(m => m.WavePagesPage) },
   { path: ':deviceId/wave-focus', loadComponent: () => import('./settings/wave/focus/wave-focus.page').then(m => m.WaveFocusPage) },
+  { path: ':deviceId/wave-update', loadComponent: () => import('./settings/wave/update/wave-update.page').then(m => m.WaveUpdatePage) },
   { path: ':deviceId/wave-info', loadComponent: () => import('./settings/wave/info/wave-info.page').then(m => m.WaveInfoPage) },
   // Pagine specifiche dei dispositivi Oraquadra
   { path: ':deviceId/oq-clock', loadComponent: () => import('./settings/oq-clock/oq-clock.page').then(m => m.OqClockPage) },

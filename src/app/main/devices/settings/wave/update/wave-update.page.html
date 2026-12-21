@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+    <ion-title>{{ 'UPDATE.TITLE' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @switch (phase) {
+    @case ('checking') {
+      <div class="ion-text-center ion-padding-top">
+        <ion-spinner></ion-spinner>
+        <p>{{ 'UPDATE.CHECKING' | translate }}</p>
+      </div>
+    }
+    @case ('checkFailed') {
+      <p class="ion-text-center ion-padding-top">{{ 'UPDATE.CHECK_FAILED' | translate }}</p>
+      <ion-button expand="block" fill="outline" (click)="check()">{{ 'FCWAVE.UPDATE_RETRY' | translate }}</ion-button>
+    }
+    @case ('unsupported') {
+      <p class="ion-text-center ion-padding-top">{{ 'FCWAVE.UPDATE_UNSUPPORTED' | translate }}</p>
+    }
+    @case ('upToDate') {
+      <p class="ion-text-center ion-padding-top">{{ 'UPDATE.UP_TO_DATE' | translate }}</p>
+    }
+    @case ('available') {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>{{ 'UPDATE.AVAILABLE_TITLE' | translate }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div [innerHTML]="safeNotes"></div>
+          <ion-button expand="block" class="ion-margin-top" (click)="confirmStart()">
+            {{ 'UPDATE.START' | translate }}
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    }
+    @case ('installing') {
+      <div class="ion-text-center ion-padding-top">
+        <h2>{{ 'UPDATE.IN_PROGRESS_TITLE' | translate }}</h2>
+        <ion-progress-bar [type]="percent ? 'determinate' : 'indeterminate'" [value]="percent / 100"></ion-progress-bar>
+        <p>{{ percent }}%</p>
+        <p>{{ 'FCWAVE.UPDATE_KEEP_ON' | translate }}</p>
+      </div>
+    }
+    @case ('restarting') {
+      <div class="ion-text-center ion-padding-top">
+        <ion-spinner></ion-spinner>
+        <p>{{ 'FCWAVE.UPDATE_RESTARTING' | translate }}</p>
+      </div>
+    }
+    @case ('done') {
+      <p class="ion-text-center ion-padding-top">{{ 'FCWAVE.UPDATE_DONE' | translate }}</p>
+    }
+    @case ('failed') {
+      <p class="ion-text-center ion-padding-top">{{ errorKey | translate }}</p>
+      <ion-button expand="block" fill="outline" (click)="check()">{{ 'FCWAVE.UPDATE_RETRY' | translate }}</ion-button>
+    }
+  }
+  @if (firmware) {
+    <ion-note class="ion-text-center ion-padding-top" style="display:block">{{ 'FCWAVE.FIRMWARE' | translate }}: {{ firmware }}</ion-note>
+  }
+</ion-content>

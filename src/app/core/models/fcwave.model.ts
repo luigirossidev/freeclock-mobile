@@ -43,6 +43,15 @@ export interface FcWaveSettings {
   stations: FcWaveStation[];
 }
 
+/** Aggiornamento dal portale: release e latest sono i numeri dei rilasci del portale */
+export interface FcWaveUpdate {
+  release: number;       // installato
+  latest: number;        // visto dalla scheda, 0 = nessuno
+  state: 'idle' | 'checking' | 'installing' | 'failed';
+  percent: number;
+  reason: string;        // '' | net | battery | alarm | file | release | flash | memory
+}
+
 /** GET /status */
 export interface FcWaveStatus {
   name: string;          // nome mDNS senza .local
@@ -52,6 +61,8 @@ export interface FcWaveStatus {
   battery_pct: number;
   charging: boolean;
   uptime_s: number;
+  device?: string;            // tipo sul portale ('fcWave'); assente, come update, sui firmware senza OTA
+  update?: FcWaveUpdate;
   volume: number;
   brightness: number;
 }

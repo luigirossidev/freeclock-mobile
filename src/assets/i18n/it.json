@@ -427,6 +427,16 @@
     "SETUP_AGAIN": "Cambia rete Wi-Fi",
     "SETUP_AGAIN_HINT": "Il dispositivo torna in configurazione Bluetooth (la rete attuale resta salvata) e l'app lo cerca di nuovo per scegliere la nuova rete.",
     "SETUP_AGAIN_CONFIRM": "Il dispositivo si riavvia in configurazione Bluetooth. Continuare?",
-    "SETUP_STARTED": "Configurazione avviata"
+    "SETUP_STARTED": "Configurazione avviata",
+    "UPDATE_CONFIRM": "Il dispositivo scarica la nuova versione e si riavvia. Tienilo acceso fino al termine.",
+    "UPDATE_KEEP_ON": "Non spegnere il dispositivo: al termine si riavvia da solo.",
+    "UPDATE_RESTARTING": "Il dispositivo si sta riavviando...",
+    "UPDATE_DONE": "Aggiornamento completato.",
+    "UPDATE_RETRY": "Riprova",
+    "UPDATE_UNSUPPORTED": "Questa versione del firmware non si aggiorna dall'app: installa la prossima via USB, poi gli aggiornamenti arriveranno qui.",
+    "UPDATE_ERR_NET": "Il dispositivo non è riuscito a scaricare l'aggiornamento. Verifica la connessione e riprova.",
+    "UPDATE_ERR_BATTERY": "Batteria troppo scarica: collega il dispositivo all'alimentazione e riprova.",
+    "UPDATE_ERR_ALARM": "La sveglia sta per suonare: riprova più tardi.",
+    "UPDATE_ERR_OTHER": "Aggiornamento non riuscito: il dispositivo ha mantenuto la versione precedente."
   }
 }

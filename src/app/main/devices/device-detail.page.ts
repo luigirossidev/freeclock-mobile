@@ -76,6 +76,7 @@ export class DeviceDetailPage {
     { label: 'FCWAVE.DISPLAY',       icon: 'contrast-outline',       path: 'wave-display' },
     { label: 'FCWAVE.LOCATION',      icon: 'location-outline',       path: 'wave-location' },
     { label: 'FCWAVE.ALARM',         icon: 'alarm-outline',          path: 'wave-alarm' },
+    { label: 'DEVICE.UPDATE',        icon: 'cloud-download-outline', path: 'wave-update' },
   ];
 
   private readonly waveFeatures: SettingEntry[] = [

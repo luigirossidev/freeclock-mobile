@@ -427,6 +427,16 @@
     "SETUP_AGAIN": "Change Wi-Fi network",
     "SETUP_AGAIN_HINT": "The device goes back to the Bluetooth setup (the current network stays saved) and the app looks for it again to pick the new network.",
     "SETUP_AGAIN_CONFIRM": "The device restarts into the Bluetooth setup. Continue?",
-    "SETUP_STARTED": "Setup started"
+    "SETUP_STARTED": "Setup started",
+    "UPDATE_CONFIRM": "The device downloads the new version and restarts. Keep it on until it is done.",
+    "UPDATE_KEEP_ON": "Do not turn off the device: it restarts by itself when done.",
+    "UPDATE_RESTARTING": "The device is restarting...",
+    "UPDATE_DONE": "Update complete.",
+    "UPDATE_RETRY": "Try again",
+    "UPDATE_UNSUPPORTED": "This firmware version cannot be updated from the app: install the next one over USB, then updates will arrive here.",
+    "UPDATE_ERR_NET": "The device could not download the update. Check the connection and try again.",
+    "UPDATE_ERR_BATTERY": "Battery too low: plug the device in and try again.",
+    "UPDATE_ERR_ALARM": "The alarm is about to ring: try again later.",
+    "UPDATE_ERR_OTHER": "Update failed: the device kept the previous version."
   }
 }
