@@ -1,0 +1,34 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+    <ion-title>{{ 'FCWAVE.MESSAGE' | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <ion-note>{{ 'FCWAVE.MESSAGE_HINT' | translate }}</ion-note>
+  <ion-list class="ion-margin-top">
+    <ion-item>
+      <ion-input [label]="'FCWAVE.MESSAGE_TITLE' | translate" labelPlacement="stacked"
+        [placeholder]="'FCWAVE.MESSAGE_TITLE_PLACEHOLDER' | translate" [maxlength]="40" [(ngModel)]="title"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-textarea [label]="'FCWAVE.MESSAGE_TEXT' | translate" labelPlacement="stacked" [autoGrow]="true"
+        [maxlength]="maxLength" [counter]="true" [(ngModel)]="text"></ion-textarea>
+    </ion-item>
+    <ion-item>
+      <ion-select [label]="'FCWAVE.MESSAGE_DURATION' | translate" interface="popover" [(ngModel)]="ttl">
+        @for (d of durations; track d) {
+          <ion-select-option [value]="d">
+            {{ d ? (('FCWAVE.MESSAGE_MINUTES' | translate: { n: d / 60 })) : ('FCWAVE.MESSAGE_UNTIL_TAP' | translate) }}
+          </ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+  </ion-list>
+</ion-content>
+<ion-footer class="ion-padding">
+  <ion-button expand="block" [disabled]="!canSend" (click)="send()">
+    @if (saving) { <ion-spinner name="crescent"></ion-spinner> }
+    @else { {{ 'FCWAVE.MESSAGE_SEND' | translate }} }
+  </ion-button>
+</ion-footer>

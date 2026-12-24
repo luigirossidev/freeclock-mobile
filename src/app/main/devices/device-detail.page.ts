@@ -12,7 +12,7 @@ import {
   chatbubblesOutline, contrastOutline, wifiOutline,
   hardwareChipOutline, chevronForward, cloudDownloadOutline, musicalNotesOutline,
   colorPaletteOutline, textOutline, appsOutline, globeOutline, alarmOutline,
-  locationOutline, radioOutline, micOutline, hourglassOutline, layersOutline,
+  locationOutline, chatboxEllipsesOutline, radioOutline, micOutline, hourglassOutline, layersOutline,
 } from 'ionicons/icons';
 import { BleService } from '../../core/services/ble.service';
 import { DeviceStoreService } from '../../core/services/device-store.service';
@@ -80,6 +80,7 @@ export class DeviceDetailPage {
   ];
 
   private readonly waveFeatures: SettingEntry[] = [
+    { label: 'FCWAVE.MESSAGE',       icon: 'chatbox-ellipses-outline', path: 'wave-message' },
     { label: 'FCWAVE.RADIO',         icon: 'radio-outline',          path: 'wave-radio' },
     { label: 'FCWAVE.ASSISTANT',     icon: 'mic-outline',            path: 'wave-assistant' },
     { label: 'FCWAVE.PAGES',         icon: 'layers-outline',         path: 'wave-pages' },
@@ -106,7 +107,7 @@ export class DeviceDetailPage {
       chatbubblesOutline, contrastOutline, wifiOutline,
       hardwareChipOutline, chevronForward, cloudDownloadOutline, musicalNotesOutline,
       colorPaletteOutline, textOutline, appsOutline, globeOutline, alarmOutline,
-      locationOutline, radioOutline, micOutline, hourglassOutline, layersOutline,
+      locationOutline, chatboxEllipsesOutline, radioOutline, micOutline, hourglassOutline, layersOutline,
     });
   }
 

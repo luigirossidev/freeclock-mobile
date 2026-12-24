@@ -437,6 +437,16 @@
     "UPDATE_ERR_NET": "The device could not download the update. Check the connection and try again.",
     "UPDATE_ERR_BATTERY": "Battery too low: plug the device in and try again.",
     "UPDATE_ERR_ALARM": "The alarm is about to ring: try again later.",
-    "UPDATE_ERR_OTHER": "Update failed: the device kept the previous version."
+    "UPDATE_ERR_OTHER": "Update failed: the device kept the previous version.",
+    "MESSAGE": "Message",
+    "MESSAGE_HINT": "The message shows up right away on the Wave's screen. Tap the screen to close it.",
+    "MESSAGE_TITLE": "Title",
+    "MESSAGE_TITLE_PLACEHOLDER": "Optional",
+    "MESSAGE_TEXT": "Text",
+    "MESSAGE_DURATION": "Duration",
+    "MESSAGE_UNTIL_TAP": "Until you tap it",
+    "MESSAGE_MINUTES": "{{n}} min",
+    "MESSAGE_SEND": "Send message",
+    "MESSAGE_SENT": "Message sent"
   }
 }

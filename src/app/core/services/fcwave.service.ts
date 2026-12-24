@@ -106,6 +106,14 @@ export class FcWaveService {
     return state as FcWaveState;
   }
 
+  /** Shows a message page (POST /text). ttlS = 0: it stays until the screen is tapped. */
+  async sendText(text: string, title = '', ttlS = 0): Promise<void> {
+    const res = await this.request('POST', this.url('/text'), { text, title, ttl: String(ttlS) }, {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    });
+    if (res.status !== 200) throw new FcWaveError('rejected', this.text(res).trim() || `HTTP ${res.status}`);
+  }
+
   state(): Promise<FcWaveState> {
     return this.command('state');
   }

@@ -437,6 +437,16 @@
     "UPDATE_ERR_NET": "Il dispositivo non è riuscito a scaricare l'aggiornamento. Verifica la connessione e riprova.",
     "UPDATE_ERR_BATTERY": "Batteria troppo scarica: collega il dispositivo all'alimentazione e riprova.",
     "UPDATE_ERR_ALARM": "La sveglia sta per suonare: riprova più tardi.",
-    "UPDATE_ERR_OTHER": "Aggiornamento non riuscito: il dispositivo ha mantenuto la versione precedente."
+    "UPDATE_ERR_OTHER": "Aggiornamento non riuscito: il dispositivo ha mantenuto la versione precedente.",
+    "MESSAGE": "Messaggio",
+    "MESSAGE_HINT": "Il messaggio appare subito sullo schermo della Wave. Tocca lo schermo per chiuderlo.",
+    "MESSAGE_TITLE": "Titolo",
+    "MESSAGE_TITLE_PLACEHOLDER": "Opzionale",
+    "MESSAGE_TEXT": "Testo",
+    "MESSAGE_DURATION": "Durata",
+    "MESSAGE_UNTIL_TAP": "Finché non lo tocchi",
+    "MESSAGE_MINUTES": "{{n}} min",
+    "MESSAGE_SEND": "Invia messaggio",
+    "MESSAGE_SENT": "Messaggio inviato"
   }
 }

@@ -437,6 +437,16 @@
     "UPDATE_ERR_NET": "El dispositivo no pudo descargar la actualización. Comprueba la conexión e inténtalo de nuevo.",
     "UPDATE_ERR_BATTERY": "Batería demasiado baja: conecta el dispositivo a la corriente e inténtalo de nuevo.",
     "UPDATE_ERR_ALARM": "La alarma está a punto de sonar: inténtalo más tarde.",
-    "UPDATE_ERR_OTHER": "La actualización falló: el dispositivo conserva la versión anterior."
+    "UPDATE_ERR_OTHER": "La actualización falló: el dispositivo conserva la versión anterior.",
+    "MESSAGE": "Mensaje",
+    "MESSAGE_HINT": "El mensaje aparece al instante en la pantalla de la Wave. Toca la pantalla para cerrarlo.",
+    "MESSAGE_TITLE": "Título",
+    "MESSAGE_TITLE_PLACEHOLDER": "Opcional",
+    "MESSAGE_TEXT": "Texto",
+    "MESSAGE_DURATION": "Duración",
+    "MESSAGE_UNTIL_TAP": "Hasta que lo toques",
+    "MESSAGE_MINUTES": "{{n}} min",
+    "MESSAGE_SEND": "Enviar mensaje",
+    "MESSAGE_SENT": "Mensaje enviado"
   }
 }
