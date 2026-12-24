@@ -1,2 +1,3 @@
 "NSBluetoothAlwaysUsageDescription" = "La app usa el Bluetooth para buscar y configurar tu dispositivo FreeClock.";
 "NSBluetoothPeripheralUsageDescription" = "La app usa el Bluetooth para buscar y configurar tu dispositivo FreeClock.";
+"NSLocalNetworkUsageDescription" = "La app accede a tu FreeClock Wave a través de la red Wi-Fi de casa para leer y cambiar sus ajustes.";
